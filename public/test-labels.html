@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Labels</title>
+</head>
+<body>
+  <h1>Test Labels Page</h1>
+  <div id="app">Loading...</div>
+
+  <script>
+    console.log('Test page loaded');
+
+    // Set fake token for testing
+    localStorage.setItem('token', 'test-token');
+
+    // Test if scripts load
+    window.addEventListener('DOMContentLoaded', () => {
+      console.log('DOM loaded');
+      console.log('typeof loadAllData:', typeof loadAllData);
+      console.log('typeof initLabelsApp:', typeof initLabelsApp);
+
+      document.getElementById('app').innerHTML = `
+        <p>loadAllData: ${typeof loadAllData}</p>
+        <p>initLabelsApp: ${typeof initLabelsApp}</p>
+      `;
+    });
+  </script>
+  <script src="/js/labels-api.js?v=2"></script>
+  <script src="/js/labels-app.js?v=2"></script>
+</body>
+</html>

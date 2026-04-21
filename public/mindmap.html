@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mindmap Công thức - CNT Label System</title>
+  <link rel="stylesheet" href="/css/mindmap.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="header">
+      <div class="header-left">
+        <a href="/home.html" class="btn-back">← Quay lại</a>
+        <h1>🧠 Mindmap Công thức Sản phẩm</h1>
+      </div>
+      <div class="header-right">
+        <button onclick="saveToDatabase()" class="btn btn-success">💾 Lưu vào Database</button>
+        <button onclick="exportJSON()" class="btn btn-secondary">📥 Export JSON</button>
+        <button onclick="showImportModal()" class="btn btn-secondary">📤 Import JSON</button>
+        <span id="username-display"></span>
+        <button onclick="logout()" class="btn btn-secondary">Đăng xuất</button>
+      </div>
+    </header>
+
+    <!-- Main Layout -->
+    <div class="main-layout">
+      <!-- Left Sidebar - Controls -->
+      <aside class="sidebar-left">
+        <div class="panel">
+          <h3>🎨 Thêm Node</h3>
+          <button onclick="addRootNode()" class="btn btn-primary btn-block">+ Thêm Node Gốc</button>
+          <p class="help-text">Nhấn vào node để thêm node con</p>
+        </div>
+
+        <div class="panel">
+          <h3>🎨 Màu sắc</h3>
+          <div class="color-palette">
+            <div class="color-item" data-color="#1D9E75" style="background: #1D9E75" title="Xanh lá"></div>
+            <div class="color-item" data-color="#378ADD" style="background: #378ADD" title="Xanh dương"></div>
+            <div class="color-item" data-color="#7F77DD" style="background: #7F77DD" title="Tím"></div>
+            <div class="color-item" data-color="#D85A30" style="background: #D85A30" title="Cam đỏ"></div>
+            <div class="color-item" data-color="#639922" style="background: #639922" title="Xanh rêu"></div>
+            <div class="color-item" data-color="#854F0B" style="background: #854F0B" title="Nâu"></div>
+            <div class="color-item" data-color="#E91E63" style="background: #E91E63" title="Hồng"></div>
+            <div class="color-item" data-color="#9C27B0" style="background: #9C27B0" title="Tím đậm"></div>
+            <div class="color-item" data-color="#607D8B" style="background: #607D8B" title="Xám xanh"></div>
+            <div class="color-item" data-color="#795548" style="background: #795548" title="Nâu đất"></div>
+            <div class="color-item" data-color="#FF9800" style="background: #FF9800" title="Cam"></div>
+            <div class="color-item" data-color="#4CAF50" style="background: #4CAF50" title="Xanh lá sáng"></div>
+          </div>
+          <p class="help-text">Chọn màu rồi nhấn vào node để đổi màu</p>
+        </div>
+
+        <div class="panel">
+          <h3>📊 Thống kê</h3>
+          <div class="stats">
+            <div class="stat-item">
+              <span class="stat-label">Tổng nodes:</span>
+              <span class="stat-value" id="stat-total">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Nodes gốc:</span>
+              <span class="stat-value" id="stat-roots">0</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Độ sâu tối đa:</span>
+              <span class="stat-value" id="stat-depth">0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>⚙️ Thao tác</h3>
+          <button onclick="expandAll()" class="btn btn-secondary btn-block">📂 Mở tất cả</button>
+          <button onclick="collapseAll()" class="btn btn-secondary btn-block">📁 Thu tất cả</button>
+          <button onclick="clearAll()" class="btn btn-danger btn-block">🗑️ Xóa tất cả</button>
+        </div>
+      </aside>
+
+      <!-- Center - Mindmap Canvas -->
+      <main class="canvas-area">
+        <div class="canvas-toolbar">
+          <button onclick="zoomIn()" class="btn-icon" title="Phóng to">🔍+</button>
+          <button onclick="zoomOut()" class="btn-icon" title="Thu nhỏ">🔍-</button>
+          <button onclick="resetZoom()" class="btn-icon" title="Reset zoom">⟲</button>
+          <span class="zoom-level" id="zoom-level">100%</span>
+        </div>
+        <div id="mindmap-canvas" class="mindmap-canvas">
+          <div class="canvas-empty">
+            <div class="empty-icon">🌳</div>
+            <p>Chưa có node nào</p>
+            <p class="text-muted">Nhấn "Thêm Node Gốc" để bắt đầu</p>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar - Node Editor -->
+      <aside class="sidebar-right">
+        <div class="panel" id="node-editor" style="display: none;">
+          <h3>✏️ Chỉnh sửa Node</h3>
+          <input type="hidden" id="edit-node-id">
+
+          <div class="form-group">
+            <label>Tên node:</label>
+            <input type="text" id="edit-node-name" placeholder="VD: Vật tư, Dịch vụ, Bạt hiflex...">
+          </div>
+
+          <div class="form-group">
+            <label>Mô tả:</label>
+            <textarea id="edit-node-desc" rows="3" placeholder="Mô tả chi tiết về node này..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Ghi chú:</label>
+            <input type="text" id="edit-node-notes" placeholder="Ghi chú ngắn...">
+          </div>
+
+          <div class="form-group">
+            <label>Màu:</label>
+            <div class="color-palette-small">
+              <div class="color-item-small" data-color="#1D9E75" style="background: #1D9E75"></div>
+              <div class="color-item-small" data-color="#378ADD" style="background: #378ADD"></div>
+              <div class="color-item-small" data-color="#7F77DD" style="background: #7F77DD"></div>
+              <div class="color-item-small" data-color="#D85A30" style="background: #D85A30"></div>
+              <div class="color-item-small" data-color="#639922" style="background: #639922"></div>
+              <div class="color-item-small" data-color="#854F0B" style="background: #854F0B"></div>
+              <div class="color-item-small" data-color="#E91E63" style="background: #E91E63"></div>
+              <div class="color-item-small" data-color="#9C27B0" style="background: #9C27B0"></div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button onclick="saveNodeEdit()" class="btn btn-primary btn-block">💾 Lưu thay đổi</button>
+            <button onclick="addChildNode()" class="btn btn-success btn-block">➕ Thêm node con</button>
+            <button onclick="deleteNode()" class="btn btn-danger btn-block">🗑️ Xóa node</button>
+          </div>
+        </div>
+
+        <div class="panel" id="node-empty">
+          <div class="empty-state">
+            <div class="empty-icon">👆</div>
+            <p>Chọn một node để chỉnh sửa</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal: Import JSON -->
+  <div id="modal-import" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-import')">&times;</span>
+      <h3>📤 Import Mindmap từ JSON</h3>
+      <div class="form-group">
+        <label>Dán JSON vào đây:</label>
+        <textarea id="import-json" rows="10" placeholder='{"nodes": [...], "edges": [...]}'></textarea>
+      </div>
+      <div class="form-actions">
+        <button onclick="importJSON()" class="btn btn-primary">Import</button>
+        <button onclick="closeModal('modal-import')" class="btn btn-secondary">Hủy</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/mindmap.js"></script>
+</body>
+</html>

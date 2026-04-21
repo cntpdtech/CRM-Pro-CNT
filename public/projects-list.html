@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Danh sách Dự án - CNT Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2436;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6e;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --red: #e05555;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f1117;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: #0f1117;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold2);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-ghost:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  main {
+    padding: 24px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    margin-bottom: 32px;
+  }
+
+  .page-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--gold2);
+    margin-bottom: 8px;
+  }
+
+  .page-subtitle {
+    font-size: 14px;
+    color: var(--text2);
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 20px;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 24px;
+    cursor: pointer;
+    transition: all .2s;
+    position: relative;
+  }
+
+  .project-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .project-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+
+  .project-card-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    margin-right: 12px;
+  }
+
+  .btn-delete {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid rgba(224,85,85,0.2);
+    background: transparent;
+    color: var(--red);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    transition: all .15s;
+  }
+
+  .btn-delete:hover {
+    background: rgba(224,85,85,0.1);
+    border-color: var(--red);
+  }
+
+  .project-card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .project-info {
+    font-size: 13px;
+    color: var(--text2);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .project-info strong {
+    color: var(--text);
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 80px 24px;
+  }
+
+  .empty-icon {
+    font-size: 64px;
+    margin-bottom: 16px;
+  }
+
+  .empty-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .empty-text {
+    font-size: 14px;
+    color: var(--text2);
+    margin-bottom: 24px;
+  }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 16px;
+  }
+
+  .modal-bg.open {
+    display: flex;
+  }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    padding: 24px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: var(--shadow);
+  }
+
+  .modal h3 {
+    font-size: 18px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: var(--gold2);
+  }
+
+  .form-group {
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  input:focus {
+    border-color: var(--gold);
+  }
+
+  .modal-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+    margin-top: 24px;
+  }
+
+  @media (max-width: 768px) {
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-badge">C</div>
+      <div class="logo-text">
+        <div class="logo-name">CNT Management System</div>
+        <div class="logo-sub">Danh sách Dự án</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/home.html" class="btn btn-ghost">← Trang chủ</a>
+      <button class="btn btn-primary" onclick="openCreateModal()">+ Tạo dự án mới</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="page-header">
+      <h1 class="page-title">Dự án của bạn</h1>
+      <p class="page-subtitle">Quản lý tất cả dự án thi công bảng hiệu, đèn LED, camera</p>
+    </div>
+
+    <div id="projects-container">
+      <!-- Projects will be rendered here -->
+    </div>
+  </main>
+
+  <!-- Modal: Create Project -->
+  <div class="modal-bg" id="modal-create">
+    <div class="modal">
+      <h3>🏗️ Tạo dự án mới</h3>
+      <form onsubmit="createProject(event)">
+        <div class="form-group">
+          <label>Tên dự án *</label>
+          <input type="text" id="project-name" placeholder="VD: Quán Hải sản Phố Núi" required autofocus>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="closeModal()">Hủy</button>
+          <button type="submit" class="btn btn-primary">Tạo & Vào dự án</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // Check authentication
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/login.html';
+    }
+
+    // API Helper
+    async function apiCall(url, options = {}) {
+      const headers = {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+        ...options.headers
+      };
+      const response = await fetch(url, { ...options, headers });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'API request failed');
+      return data;
+    }
+
+    // Load projects
+    async function loadProjects() {
+      try {
+        const result = await apiCall('/api/projects');
+        const projects = result.data;
+        renderProjects(projects);
+      } catch (error) {
+        console.error('Load projects error:', error);
+        alert('Không thể tải danh sách dự án');
+      }
+    }
+
+    // Render projects
+    function renderProjects(projects) {
+      const container = document.getElementById('projects-container');
+
+      if (projects.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-icon">📦</div>
+            <div class="empty-title">Chưa có dự án nào</div>
+            <div class="empty-text">Tạo dự án đầu tiên để bắt đầu quản lý công việc thi công</div>
+            <button class="btn btn-primary" onclick="openCreateModal()">+ Tạo dự án đầu tiên</button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="projects-grid">
+          ${projects.map(p => `
+            <div class="project-card" onclick="openProject(${p.id})">
+              <div class="project-card-header">
+                <div class="project-card-title">${p.name}</div>
+                <button class="btn-delete" onclick="event.stopPropagation(); deleteProject(${p.id})" title="Xóa dự án">🗑</button>
+              </div>
+              <div class="project-card-body">
+                ${p.client ? `<div class="project-info">👤 <strong>Khách hàng:</strong> ${p.client}</div>` : ''}
+                ${p.address ? `<div class="project-info">📍 <strong>Địa chỉ:</strong> ${p.address}</div>` : ''}
+                ${p.start_date ? `<div class="project-info">📅 <strong>Bắt đầu:</strong> ${new Date(p.start_date).toLocaleDateString('vi-VN')}</div>` : ''}
+                ${!p.client && !p.address && !p.start_date ? '<div class="project-info" style="color:var(--text3);">Chưa có thông tin chi tiết</div>' : ''}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // Open create modal
+    function openCreateModal() {
+      document.getElementById('project-name').value = '';
+      document.getElementById('modal-create').classList.add('open');
+      setTimeout(() => document.getElementById('project-name').focus(), 100);
+    }
+
+    // Close modal
+    function closeModal() {
+      document.getElementById('modal-create').classList.remove('open');
+    }
+
+    // Create project
+    async function createProject(event) {
+      event.preventDefault();
+      const name = document.getElementById('project-name').value.trim();
+      if (!name) return;
+
+      try {
+        const result = await apiCall('/api/projects', {
+          method: 'POST',
+          body: JSON.stringify({
+            name,
+            client: '',
+            address: '',
+            start_date: null,
+            end_date: null,
+            note: ''
+          })
+        });
+
+        // Save project ID and redirect
+        localStorage.setItem('current_project_id', result.data.id);
+        window.location.href = '/projects.html';
+      } catch (error) {
+        console.error('Create project error:', error);
+        alert('Không thể tạo dự án mới');
+      }
+    }
+
+    // Open project
+    function openProject(id) {
+      localStorage.setItem('current_project_id', id);
+      window.location.href = '/projects.html';
+    }
+
+    // Delete project
+    async function deleteProject(id) {
+      if (!confirm('Xóa dự án này? Tất cả dữ liệu liên quan sẽ bị xóa vĩnh viễn.')) return;
+
+      try {
+        await apiCall(`/api/projects/${id}`, { method: 'DELETE' });
+        await loadProjects();
+      } catch (error) {
+        console.error('Delete project error:', error);
+        alert('Không thể xóa dự án');
+      }
+    }
+
+    // Close modal on background click
+    document.getElementById('modal-create').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-create') closeModal();
+    });
+
+    // Initialize
+    loadProjects();
+  </script>
+</body>
+</html>

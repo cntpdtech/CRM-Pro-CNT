@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNT Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2436;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6e;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f1117;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .btn-logout {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .btn-logout:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 24px;
+  }
+
+  .container {
+    max-width: 900px;
+    width: 100%;
+  }
+
+  .welcome {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+
+  .welcome h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--gold2);
+    margin-bottom: 12px;
+  }
+
+  .welcome p {
+    font-size: 15px;
+    color: var(--text2);
+  }
+
+  .modules-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+  }
+
+  .module-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 28px 24px;
+    cursor: pointer;
+    transition: all .2s;
+    text-decoration: none;
+    display: block;
+  }
+
+  .module-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+
+  .module-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--gold-dim);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    margin-bottom: 18px;
+  }
+
+  .module-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .module-desc {
+    font-size: 13px;
+    color: var(--text2);
+    line-height: 1.5;
+  }
+
+  .module-arrow {
+    margin-top: 16px;
+    font-size: 20px;
+    color: var(--gold);
+    opacity: 0;
+    transition: opacity .2s;
+  }
+
+  .module-card:hover .module-arrow {
+    opacity: 1;
+  }
+
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 16px 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+  }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .modal-overlay.open {
+    display: flex;
+  }
+
+  .modal-content {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 500px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gold2);
+  }
+
+  .btn-close {
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all .15s;
+  }
+
+  .btn-close:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .modal-body {
+    padding: 24px;
+  }
+
+  .form-group {
+    margin-bottom: 20px;
+  }
+
+  .form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text2);
+    margin-bottom: 8px;
+  }
+
+  .logo-preview {
+    width: 120px;
+    height: 120px;
+    border: 2px dashed var(--border2);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 12px;
+    overflow: hidden;
+    background: var(--surface2);
+  }
+
+  .logo-preview img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+  }
+
+  .logo-preview-empty {
+    font-size: 48px;
+    color: var(--text3);
+  }
+
+  .btn-upload {
+    padding: 8px 16px;
+    background: var(--gold);
+    color: #0f1117;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .btn-upload:hover {
+    background: var(--gold2);
+  }
+
+  @media (max-width: 640px) {
+    .welcome h1 {
+      font-size: 28px;
+    }
+
+    .modules-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-badge">C</div>
+      <div class="logo-text">
+        <div class="logo-name">CNT Management System</div>
+        <div class="logo-sub">Hệ thống quản lý tổng hợp</div>
+      </div>
+    </div>
+    <div class="user-info">
+      <span id="username">—</span>
+      <button class="btn-logout" onclick="logout()">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <div class="welcome">
+        <h1>Chào mừng trở lại</h1>
+        <p>Chọn module bạn muốn làm việc</p>
+      </div>
+
+      <div class="modules-grid">
+        <a href="/projects-list.html" class="module-card">
+          <div class="module-icon">🏗️</div>
+          <div class="module-title">Quản lý Dự án</div>
+          <div class="module-desc">
+            Quản lý dự án thi công bảng hiệu, đèn LED, camera.
+            Theo dõi tiến độ, thanh toán và thống kê tài chính.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/labels.html" class="module-card">
+          <div class="module-icon">🏷️</div>
+          <div class="module-title">Quản lý Tem nhãn</div>
+          <div class="module-desc">
+            Quản lý đơn hàng tem nhãn, mẫu tem, khổ giấy.
+            Tạo và in tem nhãn cho khách hàng.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/laser-cnc.html" class="module-card">
+          <div class="module-icon">⚡</div>
+          <div class="module-title">Laser/CNC Materials</div>
+          <div class="module-desc">
+            Quản lý vật liệu cắt laser/CNC. Tính giá theo diện tích,
+            quản lý kho và báo giá nhanh.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/product-recipes.html" class="module-card">
+          <div class="module-icon">🧪</div>
+          <div class="module-title">Công thức Sản phẩm</div>
+          <div class="module-desc">
+            Quản lý công thức sản phẩm combo. Tính giá tự động
+            cho sản phẩm nhiều công đoạn (in + cán + cắt).
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/recipe-builder.html" class="module-card">
+          <div class="module-icon">🌳</div>
+          <div class="module-title">Thiết kế Công thức</div>
+          <div class="module-desc">
+            Giao diện dạng cây thư mục để thiết kế công thức.
+            Thêm chất liệu, gia công và xem giá realtime.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/mindmap.html" class="module-card">
+          <div class="module-icon">🧠</div>
+          <div class="module-title">Mindmap Công thức</div>
+          <div class="module-desc">
+            Xây dựng cấu trúc phân cấp từ đầu. Vật tư, dịch vụ,
+            thành phẩm với màu sắc và ghi chú tùy chỉnh.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="/production.html" class="module-card">
+          <div class="module-icon">🏭</div>
+          <div class="module-title">Quản lý Sản xuất</div>
+          <div class="module-desc">
+            Theo dõi tiến độ sản xuất từ xử lý file, in, bế đến giao hàng.
+            Hỗ trợ giao hàng từng phần và lịch sử chi tiết.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+
+        <a href="javascript:void(0)" onclick="openSettings()" class="module-card">
+          <div class="module-icon">⚙️</div>
+          <div class="module-title">Cài đặt Hệ thống</div>
+          <div class="module-desc">
+            Tùy chỉnh logo công ty, favicon và các thiết lập chung
+            cho toàn bộ hệ thống quản lý.
+          </div>
+          <div class="module-arrow">→</div>
+        </a>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    © 2026 CNT Technology Solution. All rights reserved.
+  </footer>
+
+  <!-- Settings Modal -->
+  <div class="modal-overlay" id="settings-modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>⚙️ Cài đặt Hệ thống</h3>
+        <button class="btn-close" onclick="closeSettings()">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>Logo Công ty</label>
+          <div class="logo-preview" id="logo-preview">
+            <div class="logo-preview-empty">🏢</div>
+          </div>
+          <input type="file" id="logo-input" accept="image/*" style="display:none" onchange="handleLogoUpload(event)">
+          <button class="btn-upload" onclick="document.getElementById('logo-input').click()">📤 Chọn file logo</button>
+          <div style="font-size:11px;color:var(--text3);margin-top:8px">
+            Logo sẽ thay thế chữ "CNT" và dùng làm favicon. Định dạng: PNG, JPG, SVG. Kích thước đề xuất: 512x512px.
+          </div>
+        </div>
+
+        <div style="border-top:1px solid var(--border);margin:24px 0;padding-top:24px">
+          <div style="font-size:14px;font-weight:600;color:var(--gold2);margin-bottom:16px">Thông tin Công ty</div>
+
+          <div class="form-group">
+            <label>Tên công ty *</label>
+            <input type="text" id="company-name" class="form-control" placeholder="VD: Công ty TNHH MTV CNT">
+          </div>
+
+          <div class="form-group">
+            <label>Mã số thuế</label>
+            <input type="text" id="company-tax" class="form-control" placeholder="VD: 0123456789">
+          </div>
+
+          <div class="form-group">
+            <label>Địa chỉ</label>
+            <input type="text" id="company-address" class="form-control" placeholder="VD: 123 Đường ABC, Phường XYZ, TP.HCM">
+          </div>
+
+          <div class="form-group">
+            <label>Điện thoại</label>
+            <input type="text" id="company-phone" class="form-control" placeholder="VD: 0908 447 247">
+          </div>
+
+          <div class="form-group">
+            <label>Email</label>
+            <input type="email" id="company-email" class="form-control" placeholder="VD: contact@cnt.vn">
+          </div>
+
+          <div class="form-group">
+            <label>Website</label>
+            <input type="text" id="company-website" class="form-control" placeholder="VD: https://cnt.vn">
+          </div>
+
+          <div class="form-group">
+            <label>Mô tả ngành nghề</label>
+            <textarea id="company-description" class="form-control" rows="3" placeholder="VD: Thiết kế quảng cáo, in ấn, thi công bảng hiệu..."></textarea>
+          </div>
+
+          <button class="btn-upload" onclick="saveCompanyInfo()" style="width:100%;margin-top:8px">💾 Lưu thông tin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .form-control {
+      width: 100%;
+      padding: 8px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border2);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 13px;
+      font-family: inherit;
+      transition: all .15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold);
+      background: var(--surface);
+    }
+
+    .form-control::placeholder {
+      color: var(--text3);
+    }
+  </style>
+
+  <script>
+    // Check authentication
+    const token = localStorage.getItem('token');
+    if (!token) {
+      window.location.href = '/login.html';
+    }
+
+    // Display username
+    const username = localStorage.getItem('username') || 'User';
+    document.getElementById('username').textContent = username;
+
+    // Load company settings
+    function loadCompanySettings() {
+      const logoUrl = localStorage.getItem('company_logo');
+      const companyName = localStorage.getItem('company_name');
+      const companyTax = localStorage.getItem('company_tax');
+      const companyAddress = localStorage.getItem('company_address');
+      const companyPhone = localStorage.getItem('company_phone');
+      const companyEmail = localStorage.getItem('company_email');
+      const companyWebsite = localStorage.getItem('company_website');
+      const companyDescription = localStorage.getItem('company_description');
+
+      if (logoUrl) {
+        updateLogoDisplay(logoUrl);
+      }
+
+      // Populate form fields
+      if (companyName) document.getElementById('company-name').value = companyName;
+      if (companyTax) document.getElementById('company-tax').value = companyTax;
+      if (companyAddress) document.getElementById('company-address').value = companyAddress;
+      if (companyPhone) document.getElementById('company-phone').value = companyPhone;
+      if (companyEmail) document.getElementById('company-email').value = companyEmail;
+      if (companyWebsite) document.getElementById('company-website').value = companyWebsite;
+      if (companyDescription) document.getElementById('company-description').value = companyDescription;
+    }
+
+    function updateLogoDisplay(url) {
+      // Update header logo
+      const logoBadge = document.querySelector('.logo-badge');
+      if (logoBadge) {
+        logoBadge.innerHTML = `<img src="${url}" style="width:100%;height:100%;object-fit:contain;border-radius:9px" alt="Logo">`;
+      }
+
+      // Update preview in modal
+      const preview = document.getElementById('logo-preview');
+      if (preview) {
+        preview.innerHTML = `<img src="${url}" alt="Logo">`;
+      }
+
+      // Update favicon
+      let favicon = document.querySelector('link[rel="icon"]');
+      if (!favicon) {
+        favicon = document.createElement('link');
+        favicon.rel = 'icon';
+        document.head.appendChild(favicon);
+      }
+      favicon.href = url;
+    }
+
+    function openSettings() {
+      loadCompanySettings();
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettings() {
+      document.getElementById('settings-modal').classList.remove('open');
+    }
+
+    async function handleLogoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        alert('Vui lòng chọn file hình ảnh (PNG, JPG, SVG)');
+        return;
+      }
+
+      // Validate file size (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Kích thước file không được vượt quá 2MB');
+        return;
+      }
+
+      // Create FormData
+      const formData = new FormData();
+      formData.append('logo', file);
+
+      try {
+        const response = await fetch('/api/settings/logo', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`
+          },
+          body: formData
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || 'Upload failed');
+        }
+
+        // Save logo URL to localStorage
+        localStorage.setItem('company_logo', data.data.logo_url);
+
+        // Update display
+        updateLogoDisplay(data.data.logo_url);
+
+        alert('Upload logo thành công!');
+      } catch (error) {
+        console.error('Upload error:', error);
+        alert('Không thể upload logo: ' + error.message);
+      }
+    }
+
+    function saveCompanyInfo() {
+      const companyName = document.getElementById('company-name').value.trim();
+      const companyTax = document.getElementById('company-tax').value.trim();
+      const companyAddress = document.getElementById('company-address').value.trim();
+      const companyPhone = document.getElementById('company-phone').value.trim();
+      const companyEmail = document.getElementById('company-email').value.trim();
+      const companyWebsite = document.getElementById('company-website').value.trim();
+      const companyDescription = document.getElementById('company-description').value.trim();
+
+      if (!companyName) {
+        alert('Vui lòng nhập tên công ty');
+        return;
+      }
+
+      // Save to localStorage
+      localStorage.setItem('company_name', companyName);
+      localStorage.setItem('company_tax', companyTax);
+      localStorage.setItem('company_address', companyAddress);
+      localStorage.setItem('company_phone', companyPhone);
+      localStorage.setItem('company_email', companyEmail);
+      localStorage.setItem('company_website', companyWebsite);
+      localStorage.setItem('company_description', companyDescription);
+
+      alert('Đã lưu thông tin công ty!');
+      closeSettings();
+    }
+
+    function logout() {
+      localStorage.removeItem('token');
+      localStorage.removeItem('username');
+      window.location.href = '/login.html';
+    }
+
+    // Load settings on page load
+    loadCompanySettings();
+  </script>
+</body>
+</html>

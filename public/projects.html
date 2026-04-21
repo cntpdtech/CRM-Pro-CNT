@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNT – Quản lý Dự án Thi công</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117; --surface: #181c27; --surface2: #1f2436;
+    --border: rgba(255,255,255,0.07); --border2: rgba(255,255,255,0.13);
+    --gold: #c9a84c; --gold2: #e8c97a; --gold-dim: rgba(201,168,76,0.12);
+    --red: #e05555; --green: #4caf82; --blue: #4c8fe0; --orange: #e0944c;
+    --text: #e8eaf0; --text2: #8b90a0; --text3: #555a6e;
+    --radius: 12px; --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Be Vietnam Pro', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; font-size: 14px; }
+
+  header {
+    background: var(--surface); border-bottom: 1px solid var(--border);
+    padding: 14px 24px; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; position: sticky; top: 0; z-index: 100;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+  .logo:hover .logo-name { color: var(--gold2); }
+  .logo-badge {
+    width: 38px; height: 38px; background: var(--gold); border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: #0f1117; flex-shrink: 0;
+  }
+  .logo-name { font-size: 13px; font-weight: 600; transition: color .15s; }
+  .logo-sub  { font-size: 11px; color: var(--text2); margin-top: 1px; }
+  .logo-hint { font-size: 10px; color: var(--text3); }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  .btn {
+    padding: 8px 16px; border-radius: 8px; border: none;
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; transition: all .15s; white-space: nowrap;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--gold); color: #0f1117; }
+  .btn-primary:hover { background: var(--gold2); }
+  .btn-ghost { background: transparent; border: 1px solid var(--border2); color: var(--text2); }
+  .btn-ghost:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-sm { padding: 5px 11px; font-size: 12px; border-radius: 6px; }
+
+  .summary-bar {
+    display: grid; grid-template-columns: repeat(5,1fr); gap: 10px;
+    padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .stat-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 12px 14px; display: flex; align-items: center; gap: 10px;
+  }
+  .stat-icon { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .si-gold { background: var(--gold-dim); } .si-green { background: rgba(76,175,130,0.12); }
+  .si-blue { background: rgba(76,143,224,0.12); } .si-orange { background: rgba(224,148,76,0.12); }
+  .stat-label { font-size: 10px; color: var(--text2); margin-bottom: 2px; text-transform: uppercase; letter-spacing: .4px; }
+  .stat-value { font-size: 17px; font-weight: 700; line-height: 1; }
+  .sv-gold { color: var(--gold2); } .sv-green { color: var(--green); } .sv-blue { color: var(--blue); }
+
+  .main { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+
+  .info-bar {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 11px 18px; display: flex; align-items: center; gap: 0; flex-wrap: wrap;
+    font-size: 12px; color: var(--text2); cursor: pointer;
+  }
+  .info-bar:hover { border-color: var(--border2); }
+  .info-seg { display: flex; align-items: center; gap: 5px; padding: 2px 14px 2px 0; }
+  .info-seg:not(:first-child) { border-left: 1px solid var(--border2); padding-left: 14px; }
+
+  .collapsible { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; }
+  .coll-header {
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between;
+    cursor: pointer; border-bottom: 1px solid var(--border); user-select: none;
+  }
+  .coll-header h3 { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+  .coll-body { padding: 16px 18px; display: none; }
+  .coll-body.open { display: block; }
+
+  .add-form-header h3::before { content: '+'; font-size: 18px; color: var(--gold); font-weight: 300; margin-right: 4px; }
+
+  .form-grid  { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .form-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .fg-full { grid-column: 1/-1; }
+  label { font-size: 11px; font-weight: 500; color: var(--text2); text-transform: uppercase; letter-spacing: .5px; }
+  input, select, textarea {
+    background: var(--bg); border: 1px solid var(--border2); border-radius: 8px;
+    padding: 8px 11px; color: var(--text); font-family: inherit; font-size: 13px;
+    outline: none; transition: border-color .15s; width: 100%;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  select option { background: #1f2436; }
+  textarea { resize: vertical; min-height: 54px; }
+
+  .payment-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 12px; }
+  .pay-card {
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px; position: relative;
+  }
+  .pay-card-label { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 3px; }
+  .pay-card-name  { font-size: 13px; font-weight: 600; margin-bottom: 5px; }
+  .pay-card-amt   { font-size: 15px; font-weight: 700; color: var(--gold2); }
+  .pay-card-date  { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .pay-badge {
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 8px; border-radius: 12px; font-size: 10px; font-weight: 600;
+    position: absolute; top: 10px; right: 10px;
+  }
+  .pb-paid    { background: rgba(76,175,130,0.15); color: var(--green); border: 1px solid rgba(76,175,130,0.25); }
+  .pb-unpaid  { background: rgba(139,144,160,0.08); color: var(--text3); border: 1px solid var(--border); }
+  .pb-partial { background: rgba(201,168,76,0.12); color: var(--gold2); border: 1px solid rgba(201,168,76,0.25); }
+  .pay-actions { display: flex; gap: 5px; margin-top: 10px; }
+  .add-pay-btn {
+    width: 100%; padding: 10px; border: 1px dashed var(--border2); background: transparent;
+    border-radius: 10px; color: var(--text3); font-size: 12px; font-family: inherit; cursor: pointer; transition: all .15s;
+  }
+  .add-pay-btn:hover { border-color: var(--gold); color: var(--gold); }
+
+  .table-section { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+  .table-header {
+    padding: 12px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    border-bottom: 1px solid var(--border); flex-wrap: wrap;
+  }
+  .table-header h3 { font-size: 13px; font-weight: 600; }
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .filter-btn {
+    padding: 4px 11px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--border2); background: transparent; color: var(--text2); cursor: pointer; transition: all .15s;
+  }
+  .filter-btn.active { background: var(--gold-dim); border-color: var(--gold); color: var(--gold); }
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  thead tr { background: var(--surface2); }
+  th { padding: 8px 12px; text-align: left; font-size: 10px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: .5px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; font-size: 13px; }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge { display: inline-flex; align-items: center; gap: 3px; padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+  .bt   { background: rgba(76,143,224,0.12); color: #7db3e8; border: 1px solid rgba(76,143,224,0.2); }
+  .bs-new  { background: rgba(139,144,160,0.1); color: var(--text2); border: 1px solid var(--border2); }
+  .bs-doing{ background: rgba(201,168,76,0.12); color: var(--gold2); border: 1px solid rgba(201,168,76,0.25); }
+  .bs-done { background: rgba(76,175,130,0.12); color: var(--green); border: 1px solid rgba(76,175,130,0.25); }
+  .bs-hold { background: rgba(224,85,85,0.1); color: #e88; border: 1px solid rgba(224,85,85,0.2); }
+  .dot { width: 5px; height: 5px; border-radius: 50%; display: inline-block; }
+  .dn { background: var(--text3); } .dd { background: var(--gold2); } .dok { background: var(--green); } .dh { background: var(--red); }
+
+  .prog-wrap { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; min-width: 70px; }
+  .prog-bar  { height: 100%; border-radius: 2px; transition: width .3s; }
+
+  .icon-btn {
+    width: 26px; height: 26px; border-radius: 6px; border: none; background: transparent;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: var(--text3); transition: all .15s;
+  }
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+  .icon-btn.del:hover { background: rgba(224,85,85,0.12); color: var(--red); }
+
+  .total-row {
+    padding: 13px 18px; display: flex; align-items: center; justify-content: space-between;
+    border-top: 1px solid var(--border2); background: var(--surface2); flex-wrap: wrap; gap: 10px;
+  }
+
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
+    display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border2); border-radius: 16px;
+    padding: 22px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow);
+  }
+  .modal h3 { font-size: 15px; font-weight: 700; margin-bottom: 16px; }
+  .modal-wide { max-width: 720px; }
+
+  .empty { padding: 40px 24px; text-align: center; color: var(--text3); font-size: 13px; }
+
+  @media(max-width:700px){
+    .summary-bar { grid-template-columns: repeat(2,1fr); }
+    .payment-grid { grid-template-columns: 1fr; }
+    .form-grid,.form-grid3 { grid-template-columns: 1fr; }
+    .main { padding: 12px; }
+    header,.summary-bar { padding: 12px 14px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo" onclick="openProjectModal()" title="Bấm để chỉnh sửa thông tin dự án">
+    <div class="logo-badge">CNT</div>
+    <div>
+      <div class="logo-name" id="hdr-name">Đang tải...</div>
+      <div class="logo-sub"  id="hdr-sub"></div>
+      <div class="logo-hint">✏️ Bấm để chỉnh sửa thông tin dự án</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <a href="/projects-list.html" class="btn btn-ghost btn-sm" style="text-decoration:none;">← Danh sách dự án</a>
+    <button class="btn btn-ghost btn-sm" onclick="openExport()">📄 Xuất bảng tổng hợp</button>
+    <button class="btn btn-primary btn-sm" onclick="toggleForm()">+ Thêm hạng mục</button>
+  </div>
+</header>
+
+<div class="summary-bar">
+  <div class="stat-card"><div class="stat-icon si-gold">📋</div><div><div class="stat-label">Tổng hạng mục</div><div class="stat-value" id="st-total">0</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-green">✅</div><div><div class="stat-label">Hoàn thiện</div><div class="stat-value sv-green" id="st-done">0</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-blue">⚙️</div><div><div class="stat-label">Đang thi công</div><div class="stat-value sv-blue" id="st-doing">0</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-orange">💰</div><div><div class="stat-label">Tổng giá trị</div><div class="stat-value sv-gold" id="st-amount">—</div></div></div>
+  <div class="stat-card"><div class="stat-icon si-green">🏦</div><div><div class="stat-label">Đã thu</div><div class="stat-value sv-green" id="st-collected">—</div></div></div>
+</div>
+
+<div class="main">
+
+  <!-- INFO BAR -->
+  <div class="info-bar" id="info-bar" onclick="openProjectModal()"></div>
+
+  <!-- PAYMENT -->
+  <div class="collapsible">
+    <div class="coll-header" onclick="toggleSection('pay-body','pay-arr')">
+      <h3>🏦 Quản lý đợt thanh toán / công nợ</h3>
+      <span id="pay-arr" style="color:var(--text3);font-size:12px">▼</span>
+    </div>
+    <div class="coll-body open" id="pay-body">
+      <div class="payment-grid" id="payment-grid"></div>
+      <button class="add-pay-btn" onclick="openPayModal()">+ Thêm đợt thanh toán</button>
+    </div>
+  </div>
+
+  <!-- ADD FORM -->
+  <div class="collapsible" id="add-form-wrap">
+    <div class="coll-header add-form-header" onclick="toggleForm()">
+      <h3>Thêm hạng mục thi công</h3>
+      <span id="form-arr" style="color:var(--text2);font-size:12px">▼</span>
+    </div>
+    <div class="coll-body" id="add-form-body">
+      <!-- Thông tin cơ bản -->
+      <div class="form-grid">
+        <div class="form-group"><label>Tên hạng mục *</label><input id="f-name" placeholder="VD: Bảng hiệu mặt tiền"></div>
+        <div class="form-group"><label>Vị trí thi công</label><input id="f-location" placeholder="VD: Mặt tiền cửa chính"></div>
+      </div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Loại hạng mục</label>
+          <select id="f-type">
+            <option value="bang-hieu">🪧 Bảng hiệu / Biển quảng cáo</option>
+            <option value="den">💡 Đèn trang trí / LED</option>
+            <option value="camera">📷 Camera quan sát</option>
+            <option value="in-an">🖨️ In ấn</option>
+            <option value="khac">🔧 Khác</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Trạng thái</label>
+          <select id="f-status">
+            <option value="new">Chưa thi công</option>
+            <option value="doing">Đang thi công</option>
+            <option value="done">Hoàn thiện</option>
+            <option value="hold">Tạm dừng</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tính toán kích thước -->
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--gold2);margin-bottom:12px">📐 Tính toán kích thước & số lượng</div>
+        <div class="form-grid3">
+          <div class="form-group">
+            <label>Đơn vị tính</label>
+            <div style="display:flex;gap:8px;align-items:center">
+              <select id="f-unit-type" onchange="handleUnitTypeChange()" style="flex:1">
+                <option value="m2">m²</option>
+                <option value="m">m</option>
+                <option value="other">Cái</option>
+                <option value="other">Bộ</option>
+                <option value="other">Cặp</option>
+                <option value="other">Gói</option>
+                <option value="other">Thùng</option>
+                <option value="other">Cuộn</option>
+                <option value="other">Tờ</option>
+                <option value="other">Trang</option>
+                <option value="other">Quyển</option>
+                <option value="other">Lần</option>
+                <option value="other">Người</option>
+                <option value="other">User</option>
+                <option value="other">License</option>
+                <option value="other">GB</option>
+                <option value="other">TB</option>
+                <option value="other">Giờ</option>
+                <option value="other">Ngày</option>
+                <option value="other">Tháng</option>
+              </select>
+              <button type="button" onclick="addCustomUnit()" style="width:32px;height:32px;background:var(--gold);color:#0f1117;border:none;border-radius:6px;font-size:18px;font-weight:600;cursor:pointer;flex-shrink:0" title="Thêm đơn vị tính mới">+</button>
+            </div>
+          </div>
+          <div class="form-group"><label>Số lượng</label><input id="f-count" type="number" step="0.01" placeholder="1" value="1" oninput="calcArea()"></div>
+          <div class="form-group"><label>Kết quả</label><input id="f-qty" placeholder="—" readonly style="background:var(--surface2);color:var(--gold2);font-weight:500"></div>
+        </div>
+        <div class="form-grid" id="dimension-fields" style="display:none">
+          <div class="form-group"><label>Chiều rộng (m)</label><input id="f-width" type="number" step="0.01" placeholder="0" oninput="calcArea()" disabled></div>
+          <div class="form-group" id="height-field"><label>Chiều cao (m)</label><input id="f-height" type="number" step="0.01" placeholder="0" oninput="calcArea()" disabled></div>
+        </div>
+      </div>
+
+      <!-- Tính toán chi phí -->
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div style="font-size:13px;font-weight:600;color:var(--gold2);margin-bottom:12px">💰 Tính toán chi phí</div>
+        <div class="form-grid3">
+          <div class="form-group"><label>Đơn giá (VNĐ)</label><input id="f-unit-price" type="text" placeholder="0" oninput="calcTotal()" onblur="formatNumber(this)"></div>
+          <div class="form-group"><label>Giảm giá (VNĐ)</label><input id="f-discount" type="text" placeholder="0" oninput="calcTotal()" onblur="formatNumber(this)"></div>
+          <div class="form-group"></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label>Tạm tính</label><input id="f-subtotal" type="text" placeholder="0" readonly style="background:var(--surface2);color:var(--text2)"></div>
+          <div class="form-group"><label>Thành tiền</label><input id="f-amount" type="text" placeholder="0" readonly style="background:var(--gold-dim);color:var(--gold2);font-weight:600;font-size:15px"></div>
+        </div>
+      </div>
+
+      <!-- Thời gian & người phụ trách -->
+      <div style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border)">
+        <div class="form-grid">
+          <div class="form-group"><label>Hạn hoàn thành</label><input id="f-due" type="date"></div>
+          <div class="form-group"><label>Người phụ trách</label><input id="f-assign" placeholder="Anh Tuấn / Đội A"></div>
+        </div>
+        <div class="form-group fg-full"><label>Mô tả kỹ thuật / Ghi chú</label><textarea id="f-desc" placeholder="Chất liệu, kích thước, yêu cầu đặc biệt..."></textarea></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost" onclick="toggleForm()">Hủy</button>
+        <button class="btn btn-primary" onclick="addItem()">Lưu hạng mục</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABLE -->
+  <div class="table-section">
+    <div class="table-header">
+      <h3>Danh sách hạng mục</h3>
+      <div class="filter-row">
+        <button class="filter-btn active" onclick="setFilter('all',this)">Tất cả</button>
+        <button class="filter-btn" onclick="setFilter('new',this)">Chưa thi công</button>
+        <button class="filter-btn" onclick="setFilter('doing',this)">Đang thi công</button>
+        <button class="filter-btn" onclick="setFilter('done',this)">Hoàn thiện</button>
+        <button class="filter-btn" onclick="setFilter('hold',this)">Tạm dừng</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>STT</th><th>Hạng mục</th><th>Loại</th><th>Vị trí</th>
+            <th>SL/DT</th><th>Phụ trách</th><th>Mô tả</th>
+            <th>Thành tiền</th><th>Trạng thái</th><th>Tiến độ</th><th>Hạn TC</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+      <div id="empty-state" class="empty">📦 Chưa có hạng mục nào. Bấm <strong>+ Thêm hạng mục</strong> để bắt đầu.</div>
+    </div>
+    <div class="total-row">
+      <div>
+        <div style="font-size:12px;color:var(--text2)">Tổng giá trị dự án</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px" id="done-summary"></div>
+      </div>
+      <div style="font-size:20px;font-weight:700;color:var(--gold2)" id="total-amt">0 ₫</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- MODAL: DỰ ÁN -->
+<div class="modal-bg" id="m-project">
+  <div class="modal">
+    <h3>🏗️ Thông tin dự án</h3>
+    <div class="form-grid">
+      <div class="form-group fg-full"><label>Tên dự án *</label><input id="p-name" placeholder="VD: Quán Hải sản Phố Núi"></div>
+      <div class="form-group fg-full"><label>Chủ đầu tư / Khách hàng</label><input id="p-client" placeholder="Tên, số điện thoại..."></div>
+      <div class="form-group fg-full"><label>Địa chỉ thi công</label><input id="p-addr" placeholder="123 Đường..., Tây Ninh"></div>
+      <div class="form-group"><label>Ngày khởi công</label><input id="p-start" type="date"></div>
+      <div class="form-group"><label>Ngày dự kiến hoàn thành</label><input id="p-end" type="date"></div>
+      <div class="form-group fg-full"><label>Điều khoản / Ghi chú</label><textarea id="p-note" placeholder="Bảo hành, phạt tiến độ..."></textarea></div>
+    </div>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('m-project')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveProject()">Lưu thông tin</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: SỬA HẠNG MỤC -->
+<div class="modal-bg" id="m-edit">
+  <div class="modal">
+    <h3>✏️ Chỉnh sửa hạng mục</h3>
+    <div class="form-grid">
+      <div class="form-group"><label>Tên hạng mục *</label><input id="e-name"></div>
+      <div class="form-group"><label>Vị trí</label><input id="e-location"></div>
+      <div class="form-group">
+        <label>Loại</label>
+        <select id="e-type">
+          <option value="bang-hieu">🪧 Bảng hiệu / Biển quảng cáo</option>
+          <option value="den">💡 Đèn trang trí / LED</option>
+          <option value="camera">📷 Camera quan sát</option>
+          <option value="in-an">🖨️ In ấn</option>
+          <option value="khac">🔧 Khác</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select id="e-status">
+          <option value="new">Chưa thi công</option>
+          <option value="doing">Đang thi công</option>
+          <option value="done">Hoàn thiện</option>
+          <option value="hold">Tạm dừng</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-grid3">
+      <div class="form-group"><label>Chiều rộng (m)</label><input id="e-width" type="number" step="0.01" placeholder="0" oninput="calcAreaEdit()"></div>
+      <div class="form-group"><label>Chiều cao (m)</label><input id="e-height" type="number" step="0.01" placeholder="0" oninput="calcAreaEdit()"></div>
+      <div class="form-group"><label>Số lượng tấm/bộ</label><input id="e-count" type="number" step="1" placeholder="1" value="1" oninput="calcAreaEdit()"></div>
+    </div>
+    <div class="form-grid3">
+      <div class="form-group"><label>Kết quả (SL/DT)</label><input id="e-qty" readonly style="background:var(--surface2)"></div>
+      <div class="form-group"><label>Đơn giá (₫/m² hoặc ₫/cái)</label><input id="e-unit-price" type="text" placeholder="0" oninput="calcTotalEdit()" onblur="formatNumber(this)"></div>
+      <div class="form-group"><label>Tạm tính (VNĐ)</label><input id="e-subtotal" type="text" readonly style="background:var(--surface2)"></div>
+    </div>
+    <div class="form-grid3">
+      <div class="form-group"><label>Giảm giá (VNĐ)</label><input id="e-discount" type="text" placeholder="0" oninput="calcTotalEdit()" onblur="formatNumber(this)"></div>
+      <div class="form-group"><label>Thành tiền</label><input id="e-amount" type="text" readonly style="background:var(--surface2)"></div>
+      <div class="form-group"></div>
+    </div>
+    <div class="form-grid3">
+      <div class="form-group"><label>Hạn hoàn thành</label><input id="e-due" type="date"></div>
+      <div class="form-group"></div>
+      <div class="form-group"></div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Người phụ trách</label><input id="e-assign"></div>
+      <div class="form-group fg-full"><label>Mô tả / Ghi chú</label><textarea id="e-desc"></textarea></div>
+    </div>
+    <input type="hidden" id="e-id">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('m-edit')">Hủy</button>
+      <button class="btn btn-primary" onclick="saveEdit()">Lưu thay đổi</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: THANH TOÁN -->
+<div class="modal-bg" id="m-pay">
+  <div class="modal">
+    <h3 id="pay-title">💳 Thêm đợt thanh toán</h3>
+    <div class="form-grid">
+      <div class="form-group fg-full"><label>Tên đợt *</label><input id="pm-name" placeholder="Đặt cọc / Đợt 1 / Quyết toán"></div>
+      <div class="form-group"><label>Số tiền (VNĐ)</label><input id="pm-amount" type="number" min="0" placeholder="0"></div>
+      <div class="form-group"><label>Hạn thanh toán</label><input id="pm-due" type="date"></div>
+      <div class="form-group">
+        <label>Trạng thái</label>
+        <select id="pm-status">
+          <option value="unpaid">Chưa thu</option>
+          <option value="partial">Thu một phần</option>
+          <option value="paid">Đã thu đủ</option>
+        </select>
+      </div>
+      <div class="form-group fg-full"><label>Ghi chú</label><input id="pm-note" placeholder="Hình thức thanh toán, điều kiện..."></div>
+    </div>
+    <input type="hidden" id="pm-id">
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn btn-ghost" onclick="closeModal('m-pay')">Hủy</button>
+      <button class="btn btn-primary" onclick="savePay()">Lưu</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: EXPORT -->
+<div class="modal-bg" id="m-export">
+  <div class="modal modal-wide">
+    <h3>📄 Bảng tổng hợp thanh toán</h3>
+    <div id="export-content"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:16px;flex-wrap:wrap">
+      <button class="btn btn-ghost" onclick="closeModal('m-export')">Đóng</button>
+      <button class="btn btn-primary" onclick="doPrint()">🖨️ In / Lưu PDF</button>
+    </div>
+  </div>
+</div>
+
+<script src="/js/projects-api.js?v=2"></script>
+<script>
+// DATA
+let curFilter='all';
+
+const TL={ 'bang-hieu':'Bảng hiệu','den':'Đèn / LED','camera':'Camera','in-an':'In ấn','khac':'Khác' };
+const SL={ 'new':'Chưa thi công','doing':'Đang thi công','done':'Hoàn thiện','hold':'Tạm dừng' };
+const SP={ 'new':0,'doing':50,'done':100,'hold':20 };
+const SC={ 'new':'#555a6e','doing':'#c9a84c','done':'#4caf82','hold':'#e05555' };
+const PL={ 'unpaid':'Chưa thu','partial':'Thu một phần','paid':'Đã thu đủ' };
+
+function fmt(n){ return(!n||isNaN(n))? '—' : (+n).toLocaleString('vi-VN')+' ₫'; }
+function fmtS(n){ if(!n)return'0 ₫'; if(n>=1e9)return(n/1e9).toFixed(1).replace('.0','')+' tỷ'; if(n>=1e6)return(n/1e6).toFixed(1).replace('.0','')+' tr'; return(+n).toLocaleString('vi-VN')+' ₫'; }
+function fmtD(d){
+  if(!d) return '—';
+  const dt = new Date(d);
+  if(!Number.isNaN(dt.getTime())){
+    const [yyyy, mm, dd] = dt.toISOString().slice(0,10).split('-');
+    return `${dd}/${mm}/${yyyy}`;
+  }
+  const cleaned = String(d).split('T')[0];
+  const p = cleaned.split('-');
+  if(p.length===3) return p[2]+'/'+p[1]+'/'+p[0];
+  return String(d);
+}
+function esc(v){ return String(v||'').replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+function safeImageUrl(v){
+  const raw = String(v || '').trim();
+  if (!raw) return '';
+  if (raw.startsWith('/')) return raw;
+  if (raw.startsWith('data:image/')) return raw;
+  try {
+    const u = new URL(raw, window.location.origin);
+    if (u.protocol === 'http:' || u.protocol === 'https:' || u.protocol === 'blob:') {
+      return u.href;
+    }
+  } catch (e) {}
+  return '';
+}
+
+function getCompanySettings(){
+  return {
+    logo: localStorage.getItem('company_logo') || '',
+    name: localStorage.getItem('company_name') || 'CNT Management System',
+    tax: localStorage.getItem('company_tax') || '',
+    address: localStorage.getItem('company_address') || '',
+    phone: localStorage.getItem('company_phone') || '',
+    email: localStorage.getItem('company_email') || '',
+    website: localStorage.getItem('company_website') || '',
+    description: localStorage.getItem('company_description') || ''
+  };
+}
+
+function applyCompanyBranding(){
+  const company = getCompanySettings();
+  const logoUrl = safeImageUrl(company.logo);
+  const logoBadge = document.querySelector('.logo-badge');
+
+  if (logoBadge) {
+    logoBadge.innerHTML = logoUrl
+      ? `<img src="${esc(logoUrl)}" style="width:100%;height:100%;object-fit:contain;border-radius:9px" alt="Logo">`
+      : 'CNT';
+  }
+
+  if (logoUrl) {
+    let favicon = document.querySelector('link[rel="icon"]');
+    if (!favicon) {
+      favicon = document.createElement('link');
+      favicon.rel = 'icon';
+      document.head.appendChild(favicon);
+    }
+    favicon.href = logoUrl;
+  }
+}
+
+// PROJECT
+function renderProjectInfo(){
+  document.getElementById('hdr-name').textContent = project.name||'Dự án chưa đặt tên';
+  document.getElementById('hdr-sub').textContent  = project.client ? '👤 '+project.client : (project.addr||'');
+  const segs=[];
+  if(project.addr)  segs.push(['📍',project.addr]);
+  if(project.start) segs.push(['📅 Khởi công',fmtD(project.start)]);
+  if(project.end)   segs.push(['🏁 Hoàn thành',fmtD(project.end)]);
+  if(project.note)  segs.push(['📝',project.note]);
+  const bar=document.getElementById('info-bar');
+  if(segs.length){
+    bar.innerHTML=segs.map((s,i)=>`<span class="info-seg${i>0?' ':''}">${s[0]} ${s[1]}</span>`).join('');
+  } else {
+    bar.innerHTML='<span style="color:var(--text3);font-size:12px">Bấm để điền thông tin dự án (tên, chủ đầu tư, địa chỉ, ngày thi công...)</span>';
+  }
+}
+function openProjectModal(){
+  document.getElementById('p-name').value  = project.name||'';
+  document.getElementById('p-client').value= project.client||'';
+  document.getElementById('p-addr').value  = project.addr||'';
+  document.getElementById('p-start').value = project.start||'';
+  document.getElementById('p-end').value   = project.end||'';
+  document.getElementById('p-note').value  = project.note||'';
+  document.getElementById('m-project').classList.add('open');
+}
+async function saveProject(){
+  const data = {
+    name:  document.getElementById('p-name').value.trim(),
+    client:document.getElementById('p-client').value.trim(),
+    addr:  document.getElementById('p-addr').value.trim(),
+    start: document.getElementById('p-start').value,
+    end:   document.getElementById('p-end').value,
+    note:  document.getElementById('p-note').value.trim()
+  };
+  const success = await saveProjectAPI(data);
+  if (success) {
+    project = data;
+    renderProjectInfo();
+    closeModal('m-project');
+  }
+}
+
+// PAYMENTS
+function renderPayments(){
+  const collected=payments.filter(p=>p.status==='paid').reduce((s,p)=>s+(p.amount||0),0);
+  document.getElementById('st-collected').textContent=fmtS(collected);
+  const g=document.getElementById('payment-grid');
+  if(!payments.length){ g.innerHTML='<div style="grid-column:1/-1;color:var(--text3);font-size:12px">Chưa có đợt thanh toán. Thêm để theo dõi công nợ.</div>'; return; }
+  g.innerHTML=payments.map(p=>`
+    <div class="pay-card">
+      <span class="pay-badge pb-${p.status}">${p.status==='paid'?'✓ ':p.status==='partial'?'~ ':''}${PL[p.status]}</span>
+      <div class="pay-card-label">Đợt thanh toán</div>
+      <div class="pay-card-name">${p.name}</div>
+      <div class="pay-card-amt">${fmt(p.amount)}</div>
+      ${p.due?`<div class="pay-card-date">📅 Hạn: ${fmtD(p.due)}</div>`:''}
+      ${p.note?`<div class="pay-card-date">💬 ${p.note}</div>`:''}
+      <div class="pay-actions">
+        <button onclick="openPayModal(${p.id})" style="flex:1;padding:5px;background:var(--surface);border:1px solid var(--border2);border-radius:6px;color:var(--text2);font-size:11px;cursor:pointer;font-family:inherit">✏️ Sửa</button>
+        <button onclick="delPay(${p.id})" style="width:28px;height:28px;background:transparent;border:1px solid rgba(224,85,85,0.2);border-radius:6px;color:var(--red);cursor:pointer;font-size:13px;">🗑</button>
+      </div>
+    </div>`).join('');
+}
+function openPayModal(id=null){
+  const p=id?payments.find(x=>x.id===id):null;
+  document.getElementById('pay-title').textContent=p?'✏️ Sửa đợt thanh toán':'💳 Thêm đợt thanh toán';
+  document.getElementById('pm-id').value    =p?p.id:'';
+  document.getElementById('pm-name').value  =p?p.name:'';
+  document.getElementById('pm-amount').value=p?p.amount:'';
+  document.getElementById('pm-due').value   =p?(p.due||''):'';
+  document.getElementById('pm-status').value=p?p.status:'unpaid';
+  document.getElementById('pm-note').value  =p?(p.note||''):'';
+  document.getElementById('m-pay').classList.add('open');
+}
+async function savePay(){
+  const id=document.getElementById('pm-id').value;
+  const d={name:document.getElementById('pm-name').value.trim(),amount:+document.getElementById('pm-amount').value||0,due:document.getElementById('pm-due').value,status:document.getElementById('pm-status').value,note:document.getElementById('pm-note').value.trim()};
+  if(!d.name){alert('Nhập tên đợt!');return;}
+
+  let result;
+  if(id){
+    result = await updatePaymentAPI(+id, d);
+    if(result) {
+      const p=payments.find(x=>x.id===+id);
+      Object.assign(p,d);
+    }
+  } else {
+    result = await addPaymentAPI(d);
+    if(result) {
+      payments.push({id:result.id,...d});
+    }
+  }
+
+  if(result) {
+    renderPayments();
+    closeModal('m-pay');
+  }
+}
+
+async function delPay(id){
+  if(!confirm('Xóa đợt thanh toán?'))return;
+  const success = await deletePaymentAPI(id);
+  if(success) {
+    payments=payments.filter(p=>p.id!==id);
+    renderPayments();
+  }
+}
+
+// TOGGLE
+function toggleSection(bid,aid){const b=document.getElementById(bid),a=document.getElementById(aid);const o=b.classList.toggle('open');a.textContent=o?'▲':'▼';}
+function toggleForm(){const b=document.getElementById('add-form-body'),a=document.getElementById('form-arr');const o=b.classList.toggle('open');a.textContent=o?'▲':'▼';if(o)document.getElementById('f-name').focus();}
+
+// Handle unit type change
+function handleUnitTypeChange() {
+  const unitType = document.getElementById('f-unit-type').value;
+  const dimensionFields = document.getElementById('dimension-fields');
+  const heightField = document.getElementById('height-field');
+  const widthInput = document.getElementById('f-width');
+  const heightInput = document.getElementById('f-height');
+  const widthLabel = dimensionFields.querySelector('label');
+
+  if (unitType === 'other') {
+    dimensionFields.style.display = 'none';
+    widthInput.value = '';
+    heightInput.value = '';
+    widthInput.disabled = true;
+    heightInput.disabled = true;
+  } else if (unitType === 'm') {
+    dimensionFields.style.display = 'grid';
+    heightField.style.display = 'none';
+    heightInput.value = '';
+    widthInput.disabled = false;
+    heightInput.disabled = true;
+    widthLabel.textContent = 'Mét dài (m)';
+  } else if (unitType === 'm2') {
+    dimensionFields.style.display = 'grid';
+    heightField.style.display = 'block';
+    widthInput.disabled = false;
+    heightInput.disabled = false;
+    widthLabel.textContent = 'Chiều rộng (m)';
+  }
+  calcArea();
+}
+
+// Add custom unit
+function addCustomUnit() {
+  const unitName = prompt('Nhập tên đơn vị tính mới:', '');
+  if (!unitName || !unitName.trim()) return;
+
+  const select = document.getElementById('f-unit-type');
+  const newOption = document.createElement('option');
+  newOption.value = 'other';
+  newOption.textContent = unitName.trim();
+
+  // Insert after m² and m (position 2, index starts at 0)
+  if (select.options.length > 2) {
+    select.insertBefore(newOption, select.options[2]);
+  } else {
+    select.appendChild(newOption);
+  }
+
+  select.value = 'other';
+  select.selectedIndex = newOption.index;
+  handleUnitTypeChange();
+}
+
+// Calculate area and quantity
+function calcArea() {
+  const unitType = document.getElementById('f-unit-type').value;
+  const width = parseFloat(document.getElementById('f-width').value) || 0;
+  const height = parseFloat(document.getElementById('f-height').value) || 0;
+  const count = parseFloat(document.getElementById('f-count').value) || 1;
+
+  let qtyText = '';
+  if (unitType === 'm2' && width > 0 && height > 0) {
+    const area = width * height * count;
+    qtyText = `${area.toFixed(2)} m²`;
+  } else if (unitType === 'm' && width > 0) {
+    const length = width * count;
+    qtyText = `${length.toFixed(2)} m`;
+  } else {
+    qtyText = `${count} cái`;
+  }
+
+  document.getElementById('f-qty').value = qtyText;
+  calcTotal();
+}
+
+// Calculate total price
+function calcTotal() {
+  const unitType = document.getElementById('f-unit-type').value;
+  const width = parseFloat(document.getElementById('f-width').value) || 0;
+  const height = parseFloat(document.getElementById('f-height').value) || 0;
+  const count = parseFloat(document.getElementById('f-count').value) || 1;
+  const unitPriceStr = document.getElementById('f-unit-price').value.replace(/\./g, '').replace(/,/g, '');
+  const unitPrice = parseFloat(unitPriceStr) || 0;
+  const discountStr = document.getElementById('f-discount').value.replace(/\./g, '').replace(/,/g, '');
+  const discount = parseFloat(discountStr) || 0;
+
+  let subtotal = 0;
+  if (unitType === 'm2') {
+    subtotal = width * height * count * unitPrice;
+  } else if (unitType === 'm') {
+    subtotal = width * count * unitPrice;
+  } else {
+    subtotal = count * unitPrice;
+  }
+
+  const finalPrice = Math.max(0, subtotal - discount);
+
+  document.getElementById('f-subtotal').value = subtotal.toLocaleString('vi-VN');
+  document.getElementById('f-amount').value = finalPrice.toLocaleString('vi-VN');
+}
+
+// Format number input
+function formatNumber(input) {
+  const val = input.value.replace(/\./g, '').replace(/,/g, '');
+  const num = parseFloat(val) || 0;
+  input.value = num.toLocaleString('vi-VN');
+}
+
+// ADD
+async function addItem(){
+  const name=document.getElementById('f-name').value.trim();
+  if(!name){alert('Nhập tên hạng mục!');return;}
+
+  const unitType = document.getElementById('f-unit-type').value;
+  const width = parseFloat(document.getElementById('f-width').value) || null;
+  const height = parseFloat(document.getElementById('f-height').value) || null;
+  const count = parseFloat(document.getElementById('f-count').value) || 1;
+  const unitPriceStr = document.getElementById('f-unit-price').value.replace(/\./g, '').replace(/,/g, '');
+  const unitPrice = parseFloat(unitPriceStr) || 0;
+  const discountStr = document.getElementById('f-discount').value.replace(/\./g, '').replace(/,/g, '');
+  const discount = parseFloat(discountStr) || 0;
+
+  let subtotal = 0;
+  if (unitType === 'm2' && width && height) {
+    subtotal = width * height * count * unitPrice;
+  } else if (unitType === 'm' && width) {
+    subtotal = width * count * unitPrice;
+  } else {
+    subtotal = count * unitPrice;
+  }
+
+  const finalPrice = Math.max(0, subtotal - discount);
+
+  const itemData = {
+    name,
+    location: document.getElementById('f-location').value.trim(),
+    type: document.getElementById('f-type').value,
+    status: document.getElementById('f-status').value,
+    qty: document.getElementById('f-qty').value.trim(),
+    amount: finalPrice,
+    due: document.getElementById('f-due').value,
+    assign: document.getElementById('f-assign').value.trim(),
+    desc: document.getElementById('f-desc').value.trim(),
+    unitType: unitType,
+    width: width,
+    height: height,
+    qtyNum: count,
+    unitPrice: unitPrice,
+    discount: discount,
+    subtotal: subtotal,
+    finalPrice: finalPrice,
+    created: new Date().toLocaleDateString('vi-VN')
+  };
+
+  const result = await addItemAPI(itemData);
+  if(result) {
+    items.push({id:result.id, ...itemData});
+    ['f-name','f-location','f-qty','f-due','f-assign','f-desc','f-width','f-height','f-unit-price','f-discount','f-subtotal','f-amount'].forEach(i=>{
+      const el = document.getElementById(i);
+      if(el) el.value='';
+    });
+    document.getElementById('f-count').value='1';
+    document.getElementById('f-status').value='new';
+    document.getElementById('f-unit-type').value='other';
+    handleUnitTypeChange();
+    render();
+    toggleForm();
+  }
+}
+
+// RENDER
+function render(){
+  const filtered=curFilter==='all'?items:items.filter(i=>i.status===curFilter);
+  const tbody=document.getElementById('tbody'),empty=document.getElementById('empty-state');
+  if(!filtered.length){tbody.innerHTML='';empty.style.display='block';}
+  else{
+    empty.style.display='none';
+    tbody.innerHTML=filtered.map((it,idx)=>{
+      const unitTypeMap = {'m2': 'm²', 'm': 'm', 'other': 'Khác'};
+      let calcInfo = '';
+      if (it.unitType && it.unitType !== 'other') {
+        const parts = [];
+        if (it.unitType === 'm2' && it.width && it.height) {
+          parts.push(`${it.width}m × ${it.height}m × ${it.qtyNum || 1}`);
+        } else if (it.unitType === 'm' && it.width) {
+          parts.push(`${it.width}m × ${it.qtyNum || 1}`);
+        }
+        if (it.unitPrice > 0) {
+          parts.push(`× ${(it.unitPrice || 0).toLocaleString('vi-VN')}đ`);
+        }
+        if (it.discount > 0) {
+          parts.push(`- ${(it.discount || 0).toLocaleString('vi-VN')}đ`);
+        }
+        if (parts.length > 0) {
+          calcInfo = `<div style="font-size:10px;color:var(--text3);margin-top:2px">${parts.join(' ')}</div>`;
+        }
+      }
+      return `
+      <tr>
+        <td style="color:var(--text3);font-size:11px">${idx+1}</td>
+        <td>
+          <strong>${it.name}</strong>
+          ${it.unitType ? `<span style="font-size:10px;color:var(--text3);margin-left:6px">[${unitTypeMap[it.unitType] || it.unitType}]</span>` : ''}
+          ${calcInfo}
+        </td>
+        <td><span class="badge bt">${TL[it.type]||it.type}</span></td>
+        <td style="color:var(--text2);font-size:12px">${it.location||'—'}</td>
+        <td style="color:var(--text2);font-size:12px">${it.qty||'—'}</td>
+        <td style="color:var(--text2);font-size:12px">${it.assign||'—'}</td>
+        <td style="color:var(--text2);font-size:12px;max-width:160px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis" title="${it.desc}">${it.desc||'—'}</td>
+        <td style="font-weight:600;color:var(--gold2)">${fmt(it.amount)}</td>
+        <td><span class="badge bs-${it.status}"><span class="dot ${it.status==='new'?'dn':it.status==='doing'?'dd':it.status==='done'?'dok':'dh'}"></span>${SL[it.status]}</span></td>
+        <td>
+          <div style="display:flex;align-items:center;gap:5px">
+            <div class="prog-wrap"><div class="prog-bar" style="width:${SP[it.status]}%;background:${SC[it.status]}"></div></div>
+            <span style="font-size:11px;color:var(--text3);min-width:26px">${SP[it.status]}%</span>
+          </div>
+        </td>
+        <td style="color:var(--text3);font-size:11px;white-space:nowrap">${it.due?fmtD(it.due):'—'}</td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <button class="icon-btn" onclick="openEdit(${it.id})">✏️</button>
+            <button class="icon-btn del" onclick="delItem(${it.id})">🗑</button>
+          </div>
+        </td>
+      </tr>`;
+    }).join('');
+  }
+  updateStats();
+}
+
+function updateStats(){
+  const total=items.length,done=items.filter(i=>i.status==='done').length,doing=items.filter(i=>i.status==='doing').length;
+  const totalAmt=items.reduce((s,i)=>s+(i.amount||0),0);
+  const doneAmt=items.filter(i=>i.status==='done').reduce((s,i)=>s+(i.amount||0),0);
+  document.getElementById('st-total').textContent=total;
+  document.getElementById('st-done').textContent=done;
+  document.getElementById('st-doing').textContent=doing;
+  document.getElementById('st-amount').textContent=fmtS(totalAmt);
+  document.getElementById('total-amt').textContent=fmt(totalAmt);
+  document.getElementById('done-summary').textContent=done?`Hoàn thiện: ${done}/${total} – ${fmt(doneAmt)}`:'';
+}
+
+function setFilter(f,btn){curFilter=f;document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));btn.classList.add('active');render();}
+
+async function delItem(id){
+  if(!confirm('Xóa hạng mục này?'))return;
+  const success = await deleteItemAPI(id);
+  if(success) {
+    items=items.filter(i=>i.id!==id);
+    render();
+  }
+}
+
+function openEdit(id){
+  const it=items.find(i=>i.id===id);if(!it)return;
+  document.getElementById('e-name').value=it.name;
+  document.getElementById('e-location').value=it.location||'';
+  document.getElementById('e-type').value=it.type;
+  document.getElementById('e-status').value=it.status;
+  document.getElementById('e-qty').value=it.qty||'';
+  document.getElementById('e-amount').value=it.amount||'';
+  document.getElementById('e-due').value=it.due||'';
+  document.getElementById('e-assign').value=it.assign||'';
+  document.getElementById('e-desc').value=it.desc||'';
+  document.getElementById('e-width').value=it.width||'';
+  document.getElementById('e-height').value=it.height||'';
+  document.getElementById('e-count').value=it.count||1;
+  document.getElementById('e-unit-price').value=it.unitPrice||'';
+  document.getElementById('e-discount').value=it.discount||'';
+  document.getElementById('e-id').value=id;
+
+  // Format numbers
+  if(it.unitPrice) formatNumber(document.getElementById('e-unit-price'));
+  if(it.discount) formatNumber(document.getElementById('e-discount'));
+
+  // Recalculate to show subtotal
+  calcTotalEdit();
+
+  document.getElementById('m-edit').classList.add('open');
+}
+async function saveEdit(){
+  const id=+document.getElementById('e-id').value;
+  const it=items.find(i=>i.id===id);if(!it)return;
+
+  const itemData = {
+    name: document.getElementById('e-name').value.trim(),
+    location: document.getElementById('e-location').value.trim(),
+    type: document.getElementById('e-type').value,
+    status: document.getElementById('e-status').value,
+    qty: document.getElementById('e-qty').value.trim(),
+    amount: parseFloat(document.getElementById('e-amount').value.replace(/,/g, ''))||0,
+    due: document.getElementById('e-due').value,
+    assign: document.getElementById('e-assign').value.trim(),
+    desc: document.getElementById('e-desc').value.trim(),
+    width: parseFloat(document.getElementById('e-width')?.value) || 0,
+    height: parseFloat(document.getElementById('e-height')?.value) || 0,
+    count: parseFloat(document.getElementById('e-count')?.value) || 1,
+    unitPrice: parseFloat(document.getElementById('e-unit-price')?.value.replace(/,/g, '')) || 0,
+    discount: parseFloat(document.getElementById('e-discount')?.value.replace(/,/g, '')) || 0
+  };
+
+  const result = await updateItemAPI(id, itemData);
+  if(result) {
+    Object.assign(it, itemData);
+    render();
+    closeModal('m-edit');
+  }
+}
+
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+
+// EXPORT
+function openExport(){
+  const totalAmt=items.reduce((s,i)=>s+(i.amount||0),0);
+  const doneAmt=items.filter(i=>i.status==='done').reduce((s,i)=>s+(i.amount||0),0);
+  const collected=payments.filter(p=>p.status==='paid').reduce((s,p)=>s+(p.amount||0),0);
+  const today=new Date().toLocaleDateString('vi-VN');
+  const company = getCompanySettings();
+  const logoUrl = safeImageUrl(company.logo);
+  const companyName = esc(company.name || 'CNT Management System');
+  const companyTax = esc(company.tax);
+  const companyAddress = esc(company.address);
+  const companyPhone = esc(company.phone);
+  const companyEmail = esc(company.email);
+  const companyWebsite = esc(company.website);
+  const companyDescription = esc(company.description);
+  const safeProjectName = esc(project.name || '—');
+  const safeProjectClient = esc(project.client || '—');
+  const safeProjectAddr = esc(project.addr || '—');
+  const safeProjectNote = esc(project.note || '');
+  const companyInfo = [
+    companyTax ? `<b>MST:</b> ${companyTax}` : '',
+    companyAddress ? `<b>Địa chỉ:</b> ${companyAddress}` : '',
+    companyPhone ? `<b>ĐT:</b> ${companyPhone}` : '',
+    companyEmail ? `<b>Email:</b> ${companyEmail}` : '',
+    companyWebsite ? `<b>Website:</b> ${companyWebsite}` : ''
+  ].filter(Boolean).join(' &nbsp;|&nbsp; ');
+  const logoHeader = logoUrl
+    ? `<img src="${esc(logoUrl)}" style="width:46px;height:46px;object-fit:contain;border-radius:9px;flex-shrink:0" alt="Logo">`
+    : `<div style="width:46px;height:46px;background:#c9a84c;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:700;color:#fff;font-family:serif;flex-shrink:0">CNT</div>`;
+
+  const rows=items.map((it,i)=>`<tr>
+    <td style="text-align:center">${i+1}</td><td><b>${esc(it.name)}</b></td>
+    <td>${esc(it.location||'—')}</td><td>${esc(TL[it.type] || it.type || '—')}</td><td>${esc(it.qty||'—')}</td>
+    <td>${esc(it.assign||'—')}</td><td>${esc(it.desc||'—')}</td>
+    <td style="text-align:right;font-weight:600">${fmt(it.amount)}</td>
+    <td style="text-align:center;color:${SC[it.status]};font-weight:600">${esc(SL[it.status] || '—')}</td>
+    <td style="text-align:center">${it.due?fmtD(it.due):'—'}</td>
+  </tr>`).join('');
+
+  const payRows=payments.length?payments.map(p=>`<tr>
+    <td><b>${esc(p.name)}</b></td><td style="text-align:right;font-weight:600">${fmt(p.amount)}</td>
+    <td>${p.due?fmtD(p.due):'—'}</td>
+    <td style="font-weight:600;color:${p.status==='paid'?'#1e6b40':p.status==='partial'?'#8a6010':'#888'}">${esc(PL[p.status] || '—')}</td>
+    <td>${esc(p.note||'—')}</td>
+  </tr>`).join(''):'<tr><td colspan="5" style="color:#999">Chưa thiết lập đợt thanh toán</td></tr>';
+
+  document.getElementById('export-content').innerHTML=`
+  <div style="background:#fff;padding:20px;border-radius:8px;font-size:12px;color:#222;line-height:1.7">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:14px;padding-bottom:12px;border-bottom:2px solid #c9a84c">
+      ${logoHeader}
+      <div>
+        <div style="font-size:14px;font-weight:700;color:#111">${companyName}</div>
+        <div style="font-size:11px;color:#666">Bảng tổng hợp thanh toán – Ngày xuất: ${today}</div>
+        ${companyInfo ? `<div style="font-size:11px;color:#555;margin-top:2px">${companyInfo}</div>` : ''}
+        ${companyDescription ? `<div style="font-size:11px;color:#666;margin-top:2px">${companyDescription}</div>` : ''}
+      </div>
+    </div>
+    <div style="background:#fffdf0;border:1px solid #e8c97a;border-radius:7px;padding:9px 13px;margin-bottom:14px;font-size:12px;color:#222">
+      <b>Dự án:</b> ${safeProjectName} &nbsp;|&nbsp; <b>Chủ đầu tư:</b> ${safeProjectClient} &nbsp;|&nbsp; <b>Địa chỉ:</b> ${safeProjectAddr}
+      ${project.start||project.end?`<br>${project.start?`<b>Khởi công:</b> ${fmtD(project.start)} &nbsp;|&nbsp;`:''}${project.end?`<b>Dự kiến HT:</b> ${fmtD(project.end)}`:''}`:''}</div>
+    <div style="font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#666;margin-bottom:6px">I. Chi tiết hạng mục thi công</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:14px;color:#222">
+      <thead><tr style="background:#f5f0e0">
+        <th style="padding:5px 7px;border:1px solid #ddd;text-align:center;color:#222">STT</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Tên hạng mục</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Vị trí</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Loại</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">SL/DT</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Phụ trách</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Mô tả / Kỹ thuật</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;text-align:right;color:#222">Thành tiền</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;text-align:center;color:#222">Trạng thái</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;text-align:center;color:#222">Hạn TC</th>
+      </tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr style="background:#f8f3e5;font-weight:700">
+        <td colspan="7" style="padding:6px 7px;border:1px solid #ddd;text-align:right;color:#222">TỔNG CỘNG</td>
+        <td style="padding:6px 7px;border:1px solid #ddd;text-align:right;color:#a07020">${fmt(totalAmt)}</td>
+        <td colspan="2" style="padding:6px 7px;border:1px solid #ddd;text-align:center;font-size:10px;color:#666">${items.filter(i=>i.status==='done').length}/${items.length} hoàn thiện</td>
+      </tr></tfoot>
+    </table>
+    <div style="font-weight:700;font-size:11px;text-transform:uppercase;letter-spacing:.5px;color:#666;margin-bottom:6px">II. Kế hoạch thanh toán</div>
+    <table style="width:100%;border-collapse:collapse;font-size:11px;margin-bottom:16px;color:#222">
+      <thead><tr style="background:#f5f0e0">
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Đợt thanh toán</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;text-align:right;color:#222">Số tiền</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Hạn TT</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Trạng thái</th>
+        <th style="padding:5px 7px;border:1px solid #ddd;color:#222">Ghi chú</th>
+      </tr></thead>
+      <tbody>${payRows}</tbody>
+      <tfoot><tr style="background:#f8f3e5;font-weight:700">
+        <td style="padding:6px 7px;border:1px solid #ddd;color:#222">Tổng đã thu</td>
+        <td style="padding:6px 7px;border:1px solid #ddd;text-align:right;color:#1e6b40">${fmt(collected)}</td>
+        <td colspan="3" style="padding:6px 7px;border:1px solid #ddd;font-size:10px;color:#666">Còn lại cần thu: ${fmt(totalAmt-collected)}</td>
+      </tr></tfoot>
+    </table>
+    ${safeProjectNote?`<div style="font-size:11px;color:#555;padding:8px 12px;background:#fafaf5;border-radius:6px;border-left:3px solid #c9a84c;margin-bottom:14px"><b>Ghi chú / Điều khoản:</b> ${safeProjectNote}</div>`:''}
+    <div style="display:flex;justify-content:space-between;margin-top:28px">
+      <div style="text-align:center;min-width:190px"><div style="margin-bottom:52px;font-size:12px;font-weight:600;color:#222">Đại diện Công ty CNT</div><div style="border-top:1px solid #333;padding-top:4px;font-size:10px;color:#666">(Ký tên, đóng dấu)</div></div>
+      <div style="text-align:center;min-width:190px"><div style="margin-bottom:52px;font-size:12px;font-weight:600;color:#222">Đại diện Chủ đầu tư</div><div style="border-top:1px solid #333;padding-top:4px;font-size:10px;color:#666">(Ký tên, xác nhận)</div></div>
+    </div>
+  </div>`;
+  document.getElementById('m-export').classList.add('open');
+}
+function doPrint(){
+  const c=document.getElementById('export-content').innerHTML;
+  const w=window.open('','_blank');
+  w.document.write(`<!DOCTYPE html><html><head><title>Bảng TH – ${project.name||'CNT'}</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#111;padding:20px;max-width:980px;margin:0 auto}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccc;padding:5px 7px}th{background:#f0ebe0;font-weight:600}@media print{body{padding:0}}</style></head><body>${c}</body></html>`);
+  w.document.close();w.print();
+}
+
+document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');}));
+
+// Initialize: Load data from API
+(async function init() {
+  const projectId = localStorage.getItem('current_project_id');
+  if (!projectId) {
+    alert('Không tìm thấy ID dự án');
+    window.location.href = '/projects-list.html';
+    return;
+  }
+
+  await loadProjectData();
+  applyCompanyBranding();
+  renderProjectInfo();
+  renderPayments();
+  render();
+})();
+</script>
+</body>
+</html>

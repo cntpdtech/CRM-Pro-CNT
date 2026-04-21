@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Debug Labels API</title>
+  <style>
+    body {
+      font-family: monospace;
+      background: #0f1117;
+      color: #e8eaf0;
+      padding: 20px;
+    }
+    .log {
+      background: #181c27;
+      border: 1px solid #333;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    .error { color: #e05555; }
+    .success { color: #4ade80; }
+    button {
+      padding: 10px 20px;
+      background: #c9a84c;
+      border: none;
+      border-radius: 8px;
+      color: #0f1117;
+      font-weight: 600;
+      cursor: pointer;
+      margin: 5px;
+    }
+  </style>
+</head>
+<body>
+  <h1>🔍 Debug Labels API</h1>
+
+  <div>
+    <button onclick="testLogin()">1. Test Login</button>
+    <button onclick="testCustomers()">2. Test Customers API</button>
+    <button onclick="testOrders()">3. Test Orders API</button>
+    <button onclick="testTemplates()">4. Test Templates API</button>
+    <button onclick="testPapers()">5. Test Papers API</button>
+    <button onclick="clearLogs()">Clear Logs</button>
+  </div>
+
+  <div id="logs"></div>
+
+  <script>
+    function log(message, type = 'info') {
+      const logs = document.getElementById('logs');
+      const div = document.createElement('div');
+      div.className = `log ${type}`;
+      div.innerHTML = `<strong>[${new Date().toLocaleTimeString()}]</strong> ${message}`;
+      logs.insertBefore(div, logs.firstChild);
+    }
+
+    function clearLogs() {
+      document.getElementById('logs').innerHTML = '';
+    }
+
+    async function testLogin() {
+      log('Testing login...', 'info');
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username: 'admin', password: 'admin123' })
+        });
+        const data = await response.json();
+
+        if (data.token) {
+          localStorage.setItem('token', data.token);
+          log(`✅ Login successful! Token: ${data.token.substring(0, 20)}...`, 'success');
+          log(`User: ${data.user.name} (${data.user.role})`, 'success');
+        } else {
+          log(`❌ Login failed: ${JSON.stringify(data)}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Login error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testCustomers() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        log('❌ No token found. Please login first.', 'error');
+        return;
+      }
+
+      log('Testing customers API...', 'info');
+      try {
+        const response = await fetch('/api/customers', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          log(`✅ Customers loaded: ${data.length} customers`, 'success');
+          log(`Data: ${JSON.stringify(data, null, 2)}`, 'info');
+        } else {
+          log(`❌ Unexpected response: ${JSON.stringify(data)}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Customers error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testOrders() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        log('❌ No token found. Please login first.', 'error');
+        return;
+      }
+
+      log('Testing orders API...', 'info');
+      try {
+        const response = await fetch('/api/orders', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          log(`✅ Orders loaded: ${data.length} orders`, 'success');
+          log(`Data: ${JSON.stringify(data, null, 2)}`, 'info');
+        } else {
+          log(`❌ Unexpected response: ${JSON.stringify(data)}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Orders error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testTemplates() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        log('❌ No token found. Please login first.', 'error');
+        return;
+      }
+
+      log('Testing label templates API...', 'info');
+      try {
+        const response = await fetch('/api/label-templates', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          log(`✅ Templates loaded: ${data.length} templates`, 'success');
+          log(`Data: ${JSON.stringify(data, null, 2)}`, 'info');
+        } else {
+          log(`❌ Unexpected response: ${JSON.stringify(data)}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Templates error: ${error.message}`, 'error');
+      }
+    }
+
+    async function testPapers() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        log('❌ No token found. Please login first.', 'error');
+        return;
+      }
+
+      log('Testing paper sizes API...', 'info');
+      try {
+        const response = await fetch('/api/paper-sizes', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        const data = await response.json();
+
+        if (Array.isArray(data)) {
+          log(`✅ Paper sizes loaded: ${data.length} sizes`, 'success');
+          log(`Data: ${JSON.stringify(data, null, 2)}`, 'info');
+        } else {
+          log(`❌ Unexpected response: ${JSON.stringify(data)}`, 'error');
+        }
+      } catch (error) {
+        log(`❌ Paper sizes error: ${error.message}`, 'error');
+      }
+    }
+
+    // Auto-check token on load
+    window.addEventListener('DOMContentLoaded', () => {
+      const token = localStorage.getItem('token');
+      if (token) {
+        log(`Token found: ${token.substring(0, 30)}...`, 'success');
+      } else {
+        log('No token found. Click "Test Login" first.', 'info');
+      }
+    });
+  </script>
+</body>
+</html>

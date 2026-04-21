@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CNT Management System</title>
+<script>
+  // Auto redirect based on authentication
+  const token = localStorage.getItem('token');
+  if (token) {
+    window.location.href = '/home.html';
+  } else {
+    window.location.href = '/login.html';
+  }
+</script>
+</head>
+<body>
+  <p style="text-align: center; margin-top: 50px; font-family: sans-serif;">
+    Đang chuyển hướng...
+  </p>
+</body>
+</html>

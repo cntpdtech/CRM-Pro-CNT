@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Force Admin</title>
+  <style>
+    body {
+      font-family: system-ui;
+      padding: 40px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+    .info {
+      background: #f0f0f0;
+      padding: 20px;
+      border-radius: 8px;
+      margin: 20px 0;
+    }
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:hover {
+      background: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <h1>Force Admin Role</h1>
+
+  <div class="info">
+    <h3>User hiện tại:</h3>
+    <pre id="currentUser"></pre>
+  </div>
+
+  <button onclick="forceAdmin()">Cấp quyền Admin ngay</button>
+
+  <div class="info" id="result" style="display: none; margin-top: 20px;"></div>
+
+  <script>
+    // Hiển thị user hiện tại
+    const user = JSON.parse(localStorage.getItem('user') || '{}');
+    document.getElementById('currentUser').textContent = JSON.stringify(user, null, 2);
+
+    function forceAdmin() {
+      const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+      if (!user.id) {
+        alert('Chưa đăng nhập! Vui lòng đăng nhập trước.');
+        window.location.href = '/login.html';
+        return;
+      }
+
+      // Force set role = admin
+      user.role = 'admin';
+      localStorage.setItem('user', JSON.stringify(user));
+
+      // Hiển thị kết quả
+      const result = document.getElementById('result');
+      result.style.display = 'block';
+      result.style.background = '#d4edda';
+      result.innerHTML = `
+        <h3>✓ Đã cấp quyền admin!</h3>
+        <pre>${JSON.stringify(user, null, 2)}</pre>
+        <p><a href="/laser-cnc.html">Vào Laser/CNC Module</a></p>
+      `;
+    }
+  </script>
+</body>
+</html>

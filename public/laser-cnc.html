@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tính giá Laser/CNC - CNT Management System</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+    :root {
+      --bg: #0f1117;
+      --surface: #181c27;
+      --surface2: #1f2436;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.13);
+      --gold: #c9a84c;
+      --gold2: #e8c97a;
+      --gold-dim: rgba(201,168,76,0.12);
+      --text: #e8eaf0;
+      --text2: #8b90a0;
+      --text3: #555a6e;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(0,0,0,0.4);
+      --green: #4ade80;
+      --red: #e05555;
+      --blue: #60a5fa;
+      --orange: #fb923c;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Be Vietnam Pro', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      background: var(--gold);
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Playfair Display', serif;
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f1117;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      color: var(--text2);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-back {
+      padding: 6px 14px;
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      color: var(--text2);
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-back:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: var(--text2);
+      margin-bottom: 24px;
+    }
+
+    /* Tabs Navigation */
+    .tabs {
+      display: flex;
+      gap: 2px;
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 4px;
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+
+    .tab {
+      padding: 10px 20px;
+      background: transparent;
+      border: none;
+      color: var(--text2);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      border-radius: 8px;
+      white-space: nowrap;
+      transition: all 0.2s;
+    }
+
+    .tab:hover {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .tab.active {
+      background: var(--gold-dim);
+      color: var(--gold2);
+    }
+
+    /* Tab Content */
+    .tab-content {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      margin-bottom: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .card-title {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .card-subtitle {
+      font-size: 13px;
+      color: var(--text2);
+      margin-top: 4px;
+    }
+
+    /* Forms */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 10px 12px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--gold);
+    }
+
+    .form-row {
+      display: flex;
+      gap: 16px;
+    }
+
+    .form-row .form-group {
+      flex: 1;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 10px 20px;
+      background: var(--gold);
+      border: none;
+      border-radius: 8px;
+      color: #0f1117;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--gold2);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface);
+    }
+
+    .btn-danger {
+      background: var(--red);
+      color: white;
+    }
+
+    .btn-danger:hover {
+      background: #d44;
+    }
+
+    /* Tables */
+    .table-container {
+      overflow-x: auto;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      background: var(--surface2);
+      padding: 12px 16px;
+      text-align: left;
+      font-weight: 600;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      color: var(--text2);
+    }
+
+    tr:hover td {
+      background: var(--surface2);
+      color: var(--text);
+    }
+
+    .actions-cell {
+      display: flex;
+      gap: 8px;
+    }
+
+    /* Results */
+    .result-card {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    .result-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--gold2);
+      margin-bottom: 12px;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+
+    .result-label {
+      color: var(--text2);
+    }
+
+    .result-value {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .result-total {
+      border-top: 1px solid var(--border);
+      margin-top: 12px;
+      padding-top: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--gold2);
+    }
+
+    /* Loading */
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid var(--border);
+      border-top-color: var(--gold);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-size: 13px;
+    }
+
+    .alert-success {
+      background: rgba(74, 222, 128, 0.1);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .alert-error {
+      background: rgba(224, 85, 85, 0.1);
+      border: 1px solid var(--red);
+      color: var(--red);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .container {
+        padding: 16px;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .tabs {
+        overflow-x: auto;
+        padding: 2px;
+      }
+
+      .tab {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-badge">CNT</div>
+      <div class="logo-text">
+        <div class="logo-name">CNT Management System</div>
+        <div class="logo-sub">Module Tính giá Laser/CNC</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-back" onclick="window.location.href='/'">
+        ← Quay lại Dashboard
+      </button>
+    </div>
+  </header>
+
+  <div class="container">
+    <h1 class="page-title">Tính giá Laser/CNC</h1>
+    <p class="page-subtitle">Tính toán giá cắt/khắc laser và CNC với tùy chọn sản xuất</p>
+
+    <!-- Tabs Navigation -->
+    <div class="tabs">
+      <button class="tab active" data-tab="materials">📦 Vật liệu</button>
+      <button class="tab" data-tab="calculator">🧮 Tính giá</button>
+      <button class="tab" data-tab="quick-menu">⚡ Menu nhanh</button>
+      <button class="tab" data-tab="history">📊 Lịch sử</button>
+    </div>
+
+    <!-- Tab 1: Materials Management -->
+    <div id="materials" class="tab-content active">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Quản lý Vật liệu Laser/CNC</h2>
+            <p class="card-subtitle">Thêm, sửa, xóa vật liệu và cấu hình giá</p>
+          </div>
+          <button class="btn" onclick="openAddMaterialModal()">+ Thêm vật liệu</button>
+        </div>
+
+        <div id="materialsTableContainer">
+          <div class="loading" style="margin: 40px auto;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Calculator -->
+    <div id="calculator" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Tính giá chi tiết</h2>
+            <p class="card-subtitle">Tính toán giá cắt/khắc với tất cả tùy chọn sản xuất</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Vật liệu</label>
+            <select id="materialSelect" class="form-control">
+              <option value="">Chọn vật liệu...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kích thước (cm)</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="number" id="widthCm" class="form-control" placeholder="Rộng" step="0.1" min="1">
+              <input type="number" id="heightCm" class="form-control" placeholder="Cao" step="0.1" min="1">
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Số mặt</label>
+            <select id="sidesSelect" class="form-control">
+              <option value="1">1 mặt</option>
+              <option value="2">2 mặt</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Cán màng</label>
+            <select id="laminationSelect" class="form-control">
+              <option value="false">Không cán</option>
+              <option value="true">Có cán màng</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Loại cắt</label>
+            <select id="cuttingTypeSelect" class="form-control">
+              <option value="Cắt laser">Cắt laser</option>
+              <option value="Cắt CNC">Cắt CNC</option>
+              <option value="Không cắt">Không cắt</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Xử lý bề mặt</label>
+            <select id="surfaceTreatmentSelect" class="form-control">
+              <option value="false">Không xử lý</option>
+              <option value="true">Có xử lý</option>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn" onclick="calculateDetailedPrice()" style="width: 100%; margin-top: 20px;">
+          🧮 Tính giá
+        </button>
+
+        <div id="calculationResult" style="display: none;">
+          <!-- Results will be inserted here -->
+        </div>
+
+        <div id="exportButtons" style="display: none; margin-top: 16px; display: flex; gap: 12px;">
+          <button class="btn btn-secondary" onclick="exportToPDF()" style="flex: 1;">
+            📄 Xuất PDF
+          </button>
+          <button class="btn btn-secondary" onclick="exportToExcel()" style="flex: 1;">
+            📊 Xuất Excel
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3: Quick Menu -->
+    <div id="quick-menu" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Menu tính giá nhanh</h2>
+            <p class="card-subtitle">Các công thức phổ biến cho nhân viên</p>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Vật liệu</label>
+            <select id="quickMaterialSelect" class="form-control">
+              <option value="">Chọn vật liệu...</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Kích thước (cm)</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="number" id="quickWidthCm" class="form-control" placeholder="Rộng" step="0.1" min="1">
+              <input type="number" id="quickHeightCm" class="form-control" placeholder="Cao" step="0.1" min="1">
+            </div>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top: 20px;">
+          <button class="btn btn-secondary" onclick="quickCalculate('standard_1side')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt laser 1 mặt</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt cơ bản 1 mặt</div>
+          </button>
+
+          <button class="btn btn-secondary" onclick="quickCalculate('standard_2side')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt laser 2 mặt</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt cả 2 mặt</div>
+          </button>
+
+          <button class="btn btn-secondary" onclick="quickCalculate('lamination_1side')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt 1 mặt + Cán màng</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt 1 mặt và cán màng bảo vệ</div>
+          </button>
+
+          <button class="btn btn-secondary" onclick="quickCalculate('lamination_2side')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt 2 mặt + Cán màng</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt 2 mặt và cán màng</div>
+          </button>
+
+          <button class="btn btn-secondary" onclick="quickCalculate('cnc_cut')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt CNC</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt bằng máy CNC</div>
+          </button>
+
+          <button class="btn btn-secondary" onclick="quickCalculate('surface_treated')">
+            <div style="font-weight: 600; margin-bottom: 4px;">Cắt + Xử lý bề mặt</div>
+            <div style="font-size: 11px; opacity: 0.8;">Cắt và xử lý bề mặt</div>
+          </button>
+        </div>
+
+        <div id="quickResult" style="display: none; margin-top: 20px;">
+          <!-- Quick results will be inserted here -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 4: History -->
+    <div id="history" class="tab-content">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">Lịch sử tính giá</h2>
+            <p class="card-subtitle">Xem lại các lần tính giá trước đó</p>
+          </div>
+          <button class="btn btn-secondary" onclick="refreshHistory()">🔄 Làm mới</button>
+        </div>
+
+        <div id="historyTableContainer">
+          <div class="loading" style="margin: 40px auto;"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modals will be inserted here by JavaScript -->
+
+  <script src="/js/laser-cnc-api.js"></script>
+  <script src="/js/laser-cnc-app.js"></script>
+</body>
+</html>

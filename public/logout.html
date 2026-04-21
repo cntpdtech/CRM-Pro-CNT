@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Đăng xuất</title>
+</head>
+<body>
+  <script>
+    // Xóa tất cả dữ liệu đăng nhập
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    sessionStorage.clear();
+
+    // Chuyển về trang đăng nhập
+    alert('Đã đăng xuất. Vui lòng đăng nhập lại với tài khoản admin.');
+    window.location.href = '/login.html';
+  </script>
+</body>
+</html>

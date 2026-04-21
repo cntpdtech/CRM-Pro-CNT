@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Đăng nhập - CNT Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2436;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6e;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --red: #e05555;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+
+  .login-container {
+    width: 100%;
+    max-width: 420px;
+  }
+
+  .logo-section {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+
+  .logo-badge {
+    width: 64px;
+    height: 64px;
+    background: var(--gold);
+    border-radius: 16px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: #0f1117;
+    margin-bottom: 16px;
+  }
+
+  .logo-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold2);
+    margin-bottom: 6px;
+  }
+
+  .logo-subtitle {
+    font-size: 13px;
+    color: var(--text2);
+  }
+
+  .login-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 32px;
+    box-shadow: var(--shadow);
+  }
+
+  .form-title {
+    font-size: 18px;
+    font-weight: 600;
+    margin-bottom: 24px;
+    text-align: center;
+  }
+
+  .form-group {
+    margin-bottom: 18px;
+  }
+
+  label {
+    display: block;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 6px;
+  }
+
+  input {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  input:focus {
+    border-color: var(--gold);
+  }
+
+  .btn-login {
+    width: 100%;
+    padding: 12px;
+    background: var(--gold);
+    color: #0f1117;
+    border: none;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .15s;
+    margin-top: 8px;
+  }
+
+  .btn-login:hover {
+    background: var(--gold2);
+  }
+
+  .btn-login:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  .error-message {
+    background: rgba(224, 85, 85, 0.1);
+    border: 1px solid var(--red);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--red);
+    font-size: 13px;
+    margin-bottom: 18px;
+    display: none;
+  }
+
+  .error-message.show {
+    display: block;
+  }
+
+  .footer-text {
+    text-align: center;
+    font-size: 12px;
+    color: var(--text3);
+    margin-top: 24px;
+  }
+</style>
+</head>
+<body>
+  <div class="login-container">
+    <div class="logo-section">
+      <div class="logo-badge">C</div>
+      <div class="logo-title">CNT Management</div>
+      <div class="logo-subtitle">Hệ thống quản lý tổng hợp</div>
+    </div>
+
+    <div class="login-card">
+      <h2 class="form-title">Đăng nhập</h2>
+
+      <div class="error-message" id="error-msg"></div>
+
+      <form id="login-form" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="username">Tên đăng nhập</label>
+          <input
+            type="text"
+            id="username"
+            name="username"
+            required
+            autocomplete="username"
+            placeholder="Nhập tên đăng nhập"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="password">Mật khẩu</label>
+          <input
+            type="password"
+            id="password"
+            name="password"
+            required
+            autocomplete="current-password"
+            placeholder="Nhập mật khẩu"
+          >
+        </div>
+
+        <button type="submit" class="btn-login" id="btn-submit">
+          Đăng nhập
+        </button>
+      </form>
+
+      <div class="footer-text">
+        © 2026 CNT Technology Solution
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Check if already logged in
+    if (localStorage.getItem('token')) {
+      window.location.href = '/home.html';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('error-msg');
+      const btnSubmit = document.getElementById('btn-submit');
+
+      // Hide previous error
+      errorMsg.classList.remove('show');
+
+      // Disable button
+      btnSubmit.disabled = true;
+      btnSubmit.textContent = 'Đang đăng nhập...';
+
+      try {
+        const response = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.token) {
+          // Save token, username, and user object
+          localStorage.setItem('token', data.token);
+          localStorage.setItem('username', username);
+          localStorage.setItem('user', JSON.stringify(data.user));
+
+          // Redirect to home
+          window.location.href = '/home.html';
+        } else {
+          throw new Error(data.error || 'Đăng nhập thất bại');
+        }
+      } catch (error) {
+        console.error('Login error:', error);
+        errorMsg.textContent = error.message || 'Tên đăng nhập hoặc mật khẩu không đúng';
+        errorMsg.classList.add('show');
+
+        // Re-enable button
+        btnSubmit.disabled = false;
+        btnSubmit.textContent = 'Đăng nhập';
+      }
+    }
+  </script>
+</body>
+</html>

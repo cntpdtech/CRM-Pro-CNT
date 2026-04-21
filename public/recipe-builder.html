@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Thiết kế Công thức - CNT Label System</title>
+  <link rel="stylesheet" href="/css/recipe-builder.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <a href="/home.html" class="btn-back">← Quay lại</a>
+        <h1>🧪 Thiết kế Công thức Sản phẩm</h1>
+      </div>
+      <div class="header-right">
+        <span id="username-display"></span>
+        <button onclick="logout()" class="btn btn-secondary">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div class="main-layout">
+      <!-- Left Panel: Recipe Info -->
+      <div class="left-panel">
+        <div class="panel-section">
+          <h3>Thông tin công thức</h3>
+          <div class="form-group">
+            <label>Tên công thức:</label>
+            <input type="text" id="recipe-name" placeholder="VD: Decal trắng cán màng + Fomex 5mm 2 mặt">
+          </div>
+          <div class="form-group">
+            <label>Danh mục:</label>
+            <input type="text" id="recipe-category" placeholder="VD: Decal combo, Bảng hiệu">
+          </div>
+          <div class="form-group">
+            <label>Kích thước menu:</label>
+            <input type="text" id="recipe-menu-size" placeholder="VD: 20x30, 40x60">
+          </div>
+          <div class="form-group">
+            <label>Mô tả:</label>
+            <textarea id="recipe-description" rows="3" placeholder="Mô tả chi tiết công thức..."></textarea>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Thêm thành phần</h3>
+          <div class="add-component-buttons">
+            <button onclick="showAddComponentModal('printing')" class="btn-add-component">
+              <span class="icon">🖨️</span>
+              <span>In KTS</span>
+            </button>
+            <button onclick="showAddComponentModal('service')" class="btn-add-component">
+              <span class="icon">⚙️</span>
+              <span>Dịch vụ</span>
+            </button>
+            <button onclick="showAddComponentModal('material')" class="btn-add-component">
+              <span class="icon">📦</span>
+              <span>Vật tư</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Thao tác</h3>
+          <button onclick="saveRecipe()" class="btn btn-primary btn-block">💾 Lưu công thức</button>
+          <button onclick="clearRecipe()" class="btn btn-secondary btn-block">🗑️ Xóa và làm mới</button>
+        </div>
+      </div>
+
+      <!-- Center Panel: Tree View -->
+      <div class="center-panel">
+        <div class="tree-container">
+          <div class="tree-header">
+            <h3>Cấu trúc công thức</h3>
+            <div class="tree-legend">
+              <span class="legend-item"><span class="dot dot-printing"></span> In KTS</span>
+              <span class="legend-item"><span class="dot dot-service"></span> Dịch vụ</span>
+              <span class="legend-item"><span class="dot dot-material"></span> Vật tư</span>
+            </div>
+          </div>
+          <div id="tree-view" class="tree-view">
+            <div class="tree-empty">
+              <div class="empty-icon">🌳</div>
+              <p>Chưa có thành phần nào</p>
+              <p class="text-muted">Nhấn các nút bên trái để thêm thành phần vào công thức</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Preview & Price -->
+      <div class="right-panel">
+        <div class="panel-section">
+          <h3>Xem trước giá</h3>
+          <div class="form-group">
+            <label>Chiều rộng (m):</label>
+            <input type="number" id="preview-width" step="0.01" value="0.2" onchange="updatePreview()">
+          </div>
+          <div class="form-group">
+            <label>Chiều cao (m):</label>
+            <input type="number" id="preview-height" step="0.01" value="0.3" onchange="updatePreview()">
+          </div>
+          <button onclick="calculatePreview()" class="btn btn-info btn-block">Tính giá</button>
+        </div>
+
+        <div id="preview-result" class="panel-section" style="display:none;">
+          <h3>Kết quả</h3>
+          <div class="price-preview">
+            <div class="price-row">
+              <span>Diện tích:</span>
+              <span id="preview-area">—</span>
+            </div>
+            <div class="price-row">
+              <span>Giá đại lý:</span>
+              <span id="preview-dealer" class="price-value">—</span>
+            </div>
+            <div class="price-row">
+              <span>Giá khách lẻ:</span>
+              <span id="preview-retail" class="price-value price-highlight">—</span>
+            </div>
+          </div>
+          <div id="preview-breakdown"></div>
+        </div>
+
+        <div class="panel-section">
+          <h3>Danh sách thành phần</h3>
+          <div id="components-list" class="components-list">
+            <p class="text-muted">Chưa có thành phần</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Component -->
+  <div id="modal-add-component" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-add-component')">&times;</span>
+      <h3 id="modal-component-title">Thêm thành phần</h3>
+      <form id="form-add-component">
+        <input type="hidden" id="component-type">
+        <div class="form-group">
+          <label>Chọn thành phần:</label>
+          <select id="component-select" required>
+            <option value="">-- Chọn --</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Số lượng/Hệ số:</label>
+          <input type="number" id="component-quantity" value="1" step="0.01" required>
+        </div>
+        <div class="form-group">
+          <label>Ghi chú:</label>
+          <input type="text" id="component-notes" placeholder="VD: 2 mặt, 1 mặt">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Thêm vào công thức</button>
+          <button type="button" onclick="closeModal('modal-add-component')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/product-recipes-api.js"></script>
+  <script src="/js/recipe-builder.js"></script>
+</body>
+</html>

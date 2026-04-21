@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quản lý Dự án - CNT Management System</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --surface2: #1f2436;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.13);
+    --gold: #c9a84c;
+    --gold2: #e8c97a;
+    --gold-dim: rgba(201,168,76,0.12);
+    --text: #e8eaf0;
+    --text2: #8b90a0;
+    --text3: #555a6e;
+    --radius: 12px;
+    --shadow: 0 4px 24px rgba(0,0,0,0.4);
+    --green: #4ade80;
+    --red: #e05555;
+    --blue: #60a5fa;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-badge {
+    width: 38px;
+    height: 38px;
+    background: var(--gold);
+    border-radius: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0f1117;
+  }
+
+  .logo-text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .logo-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: var(--text2);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-back {
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    color: var(--text2);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all .15s;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .btn-back:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all .15s;
+  }
+
+  .btn-primary {
+    background: var(--gold);
+    color: #0f1117;
+  }
+
+  .btn-primary:hover {
+    background: var(--gold2);
+  }
+
+  .btn-secondary {
+    background: transparent;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+  }
+
+  .btn-secondary:hover {
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  .btn-delete {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 4px 10px;
+    font-size: 12px;
+  }
+
+  .btn-delete:hover {
+    background: var(--red);
+    color: white;
+  }
+
+  .btn-delete-small {
+    background: transparent;
+    border: none;
+    color: var(--red);
+    padding: 2px 8px;
+    font-size: 11px;
+    cursor: pointer;
+  }
+
+  .btn-delete-small:hover {
+    text-decoration: underline;
+  }
+
+  main {
+    padding: 24px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+
+  .page-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold2);
+  }
+
+  /* Projects List */
+  #projects-list {
+    display: block;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 16px;
+  }
+
+  .project-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 20px;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .project-card:hover {
+    border-color: var(--gold);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow);
+  }
+
+  .project-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+
+  .project-card-header h3 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+  }
+
+  .project-card-body p {
+    font-size: 13px;
+    color: var(--text2);
+    margin-bottom: 6px;
+  }
+
+  .project-card-body strong {
+    color: var(--text);
+  }
+
+  /* Project Detail */
+  #project-detail {
+    display: none;
+  }
+
+  .detail-section {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: var(--gold2);
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .form-group.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  input, select, textarea {
+    background: var(--bg);
+    border: 1px solid var(--border2);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .15s;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--gold);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 80px;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 12px;
+  }
+
+  thead {
+    background: var(--surface2);
+  }
+
+  th {
+    padding: 10px 12px;
+    text-align: left;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    border-bottom: 1px solid var(--border2);
+  }
+
+  td {
+    padding: 12px;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  tbody tr:hover {
+    background: var(--surface2);
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 16px;
+  }
+
+  .stat-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-label {
+    font-size: 12px;
+    color: var(--text2);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .stat-value {
+    font-size: 24px;
+    font-weight: 700;
+    color: var(--gold2);
+  }
+
+  .stat-value.green {
+    color: var(--green);
+  }
+
+  .stat-value.red {
+    color: var(--red);
+  }
+
+  /* Modal Styles */
+  .modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .modal-content {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    max-width: 600px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+  }
+
+  .modal-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .modal-header h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--gold2);
+  }
+
+  .btn-close {
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    font-size: 28px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all .15s;
+  }
+
+  .btn-close:hover {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  .modal-body {
+    padding: 24px;
+  }
+
+  .modal-footer {
+    padding: 16px 24px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 12px;
+    justify-content: flex-end;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 12px;
+  }
+
+  @media (max-width: 768px) {
+    .form-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .stats-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .projects-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .form-row {
+      flex-direction: column;
+    }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo">
+      <div class="logo-badge">C</div>
+      <div class="logo-text">
+        <div class="logo-name">CNT Management System</div>
+        <div class="logo-sub">Quản lý Dự án</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <a href="/home.html" class="btn-back">← Trang chủ</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- Projects List View -->
+    <div id="projects-list">
+      <div class="page-header">
+        <h1 class="page-title">Danh sách Dự án</h1>
+        <button class="btn btn-primary" onclick="createProject()">+ Tạo dự án mới</button>
+      </div>
+      <div class="projects-grid" id="projects-container">
+        <!-- Projects will be rendered here -->
+      </div>
+    </div>
+
+    <!-- Project Detail View -->
+    <div id="project-detail">
+      <div class="page-header">
+        <h1 class="page-title" id="detail-title">Chi tiết Dự án</h1>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-secondary" onclick="showProjectsList()">← Quay lại</button>
+          <button class="btn btn-primary" onclick="updateProjectInfo()">💾 Lưu thông tin</button>
+        </div>
+      </div>
+
+      <!-- Project Info -->
+      <div class="detail-section">
+        <h2 class="section-title">Thông tin Dự án</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Tên dự án</label>
+            <input type="text" id="project-name" placeholder="Nhập tên dự án">
+          </div>
+          <div class="form-group">
+            <label>Khách hàng</label>
+            <input type="text" id="project-client" placeholder="Tên khách hàng">
+          </div>
+          <div class="form-group full">
+            <label>Địa chỉ</label>
+            <input type="text" id="project-addr" placeholder="Địa chỉ thi công">
+          </div>
+          <div class="form-group">
+            <label>Ngày bắt đầu</label>
+            <input type="date" id="project-start">
+          </div>
+          <div class="form-group">
+            <label>Ngày kết thúc</label>
+            <input type="date" id="project-end">
+          </div>
+          <div class="form-group full">
+            <label>Ghi chú</label>
+            <textarea id="project-note" placeholder="Ghi chú về dự án"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Items -->
+      <div class="detail-section">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <h2 class="section-title" style="margin: 0;">Hạng mục Thi công</h2>
+          <button class="btn btn-primary" onclick="addItem()">+ Thêm hạng mục</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Tên hạng mục</th>
+              <th>Loại</th>
+              <th style="text-align: right;">Giá trị</th>
+              <th>Trạng thái</th>
+              <th style="width: 80px;"></th>
+            </tr>
+          </thead>
+          <tbody id="items-list">
+            <!-- Items will be rendered here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Payments -->
+      <div class="detail-section">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px;">
+          <h2 class="section-title" style="margin: 0;">Thanh toán</h2>
+          <button class="btn btn-primary" onclick="addPayment()">+ Thêm thanh toán</button>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th style="text-align: right;">Số tiền</th>
+              <th>Ghi chú</th>
+              <th style="width: 80px;"></th>
+            </tr>
+          </thead>
+          <tbody id="payments-list">
+            <!-- Payments will be rendered here -->
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Statistics -->
+      <div class="detail-section">
+        <h2 class="section-title">Thống kê Tài chính</h2>
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-label">Tổng giá trị</div>
+            <div class="stat-value" id="stat-total">0 đ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Đã thu</div>
+            <div class="stat-value green" id="stat-paid">0 đ</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Còn lại</div>
+            <div class="stat-value red" id="stat-remaining">0 đ</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script src="/js/projects-app.js?v=2"></script>
+</body>
+</html>

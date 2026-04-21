@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Công thức Sản phẩm - CNT Label System</title>
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>🧪 Quản lý Công thức Sản phẩm</h1>
+      <div class="user-info">
+        <span id="username-display"></span>
+        <button onclick="logout()" class="btn btn-secondary">Đăng xuất</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="printing">In KTS</button>
+      <button class="tab-btn" data-tab="processing">Dịch vụ</button>
+      <button class="tab-btn" data-tab="recipes">Công thức</button>
+      <button class="tab-btn" data-tab="calculator">Tính giá nhanh</button>
+    </nav>
+
+    <!-- Tab 1: Printing Services -->
+    <div id="tab-printing" class="tab-content active">
+      <div class="toolbar">
+        <h2>Dịch vụ In KTS</h2>
+        <button onclick="showAddPrintingModal()" class="btn btn-primary" id="btn-add-printing">+ Thêm dịch vụ in</button>
+      </div>
+      <table id="printing-table">
+        <thead>
+          <tr>
+            <th>Tên dịch vụ</th>
+            <th>Danh mục</th>
+            <th>Giá gốc (₫/m²)</th>
+            <th>Giá đại lý (₫/m²)</th>
+            <th>% Lên giá</th>
+            <th>Giá khách lẻ (₫/m²)</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="printing-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab 2: Processing Services -->
+    <div id="tab-processing" class="tab-content">
+      <div class="toolbar">
+        <h2>Dịch vụ Gia công</h2>
+        <button onclick="showAddProcessingModal()" class="btn btn-primary" id="btn-add-processing">+ Thêm dịch vụ</button>
+      </div>
+      <table id="processing-table">
+        <thead>
+          <tr>
+            <th>Tên dịch vụ</th>
+            <th>Danh mục</th>
+            <th>Loại giá</th>
+            <th>Giá gốc</th>
+            <th>Giá đại lý</th>
+            <th>% Lên giá</th>
+            <th>Giá khách lẻ</th>
+            <th>Trạng thái</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="processing-tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab 3: Product Recipes -->
+    <div id="tab-recipes" class="tab-content">
+      <div class="toolbar">
+        <h2>Công thức Sản phẩm</h2>
+        <button onclick="showAddRecipeModal()" class="btn btn-primary" id="btn-add-recipe">+ Tạo công thức</button>
+      </div>
+      <div id="recipes-list"></div>
+    </div>
+
+    <!-- Tab 4: Quick Calculator -->
+    <div id="tab-calculator" class="tab-content">
+      <h2>Tính giá nhanh</h2>
+      <div class="calculator-form">
+        <div class="form-group">
+          <label>Chọn công thức:</label>
+          <select id="calc-recipe-select"></select>
+        </div>
+        <div class="form-group">
+          <label>Chiều rộng (m):</label>
+          <input type="number" id="calc-width" step="0.01" placeholder="VD: 0.2">
+        </div>
+        <div class="form-group">
+          <label>Chiều cao (m):</label>
+          <input type="number" id="calc-height" step="0.01" placeholder="VD: 0.3">
+        </div>
+        <button onclick="calculatePrice()" class="btn btn-primary">Tính giá</button>
+      </div>
+      <div id="calc-result"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Printing Service -->
+  <div id="modal-printing" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-printing')">&times;</span>
+      <h3 id="modal-printing-title">Thêm dịch vụ In KTS</h3>
+      <form id="form-printing">
+        <input type="hidden" id="printing-id">
+        <div class="form-group">
+          <label>Tên dịch vụ:</label>
+          <input type="text" id="printing-name" required>
+        </div>
+        <div class="form-group">
+          <label>Danh mục:</label>
+          <input type="text" id="printing-category" placeholder="VD: Decal, PP, Canvas">
+        </div>
+        <div class="form-group">
+          <label>Mô tả:</label>
+          <textarea id="printing-description"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Giá gốc (₫/m²):</label>
+          <input type="number" id="printing-base-price" required>
+        </div>
+        <div class="form-group">
+          <label>% Lên giá khách lẻ:</label>
+          <input type="number" id="printing-margin" value="30">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Lưu</button>
+          <button type="button" onclick="closeModal('modal-printing')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Processing Service -->
+  <div id="modal-processing" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-processing')">&times;</span>
+      <h3 id="modal-processing-title">Thêm dịch vụ Gia công</h3>
+      <form id="form-processing">
+        <input type="hidden" id="processing-id">
+        <div class="form-group">
+          <label>Tên dịch vụ:</label>
+          <input type="text" id="processing-name" required>
+        </div>
+        <div class="form-group">
+          <label>Danh mục:</label>
+          <input type="text" id="processing-category" placeholder="VD: Cán màng, Cắt, Bế">
+        </div>
+        <div class="form-group">
+          <label>Mô tả:</label>
+          <textarea id="processing-description"></textarea>
+        </div>
+        <div class="form-group">
+          <label>Loại giá:</label>
+          <select id="processing-price-type" onchange="toggleProcessingPriceFields()">
+            <option value="per_m2">Theo m²</option>
+            <option value="fixed">Cố định</option>
+          </select>
+        </div>
+        <div class="form-group" id="processing-price-m2-group">
+          <label>Giá gốc (₫/m²):</label>
+          <input type="number" id="processing-base-price-m2">
+        </div>
+        <div class="form-group" id="processing-price-fixed-group" style="display:none;">
+          <label>Giá cố định (₫):</label>
+          <input type="number" id="processing-base-price-fixed">
+        </div>
+        <div class="form-group">
+          <label>% Lên giá khách lẻ:</label>
+          <input type="number" id="processing-margin" value="30">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Lưu</button>
+          <button type="button" onclick="closeModal('modal-processing')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Recipe -->
+  <div id="modal-recipe" class="modal">
+    <div class="modal-content large">
+      <span class="close" onclick="closeModal('modal-recipe')">&times;</span>
+      <h3 id="modal-recipe-title">Tạo công thức sản phẩm</h3>
+      <form id="form-recipe">
+        <input type="hidden" id="recipe-id">
+        <div class="form-group">
+          <label>Tên công thức:</label>
+          <input type="text" id="recipe-name" required placeholder="VD: Decal trắng cán màng + Fomex 5mm 2 mặt">
+        </div>
+        <div class="form-group">
+          <label>Danh mục:</label>
+          <input type="text" id="recipe-category" placeholder="VD: Decal combo, Bảng hiệu">
+        </div>
+        <div class="form-group">
+          <label>Kích thước menu:</label>
+          <input type="text" id="recipe-menu-size" placeholder="VD: 20x30, 40x60">
+        </div>
+        <div class="form-group">
+          <label>Mô tả:</label>
+          <textarea id="recipe-description"></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Lưu công thức</button>
+          <button type="button" onclick="closeModal('modal-recipe')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+
+      <div id="recipe-items-section" style="display:none;">
+        <h4>Thành phần công thức</h4>
+        <div class="toolbar">
+          <button onclick="showAddItemModal()" class="btn btn-primary">+ Thêm thành phần</button>
+        </div>
+        <div id="recipe-items-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Add Recipe Item -->
+  <div id="modal-recipe-item" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-recipe-item')">&times;</span>
+      <h3>Thêm thành phần</h3>
+      <form id="form-recipe-item">
+        <div class="form-group">
+          <label>Loại thành phần:</label>
+          <select id="item-type" onchange="loadItemOptions()">
+            <option value="printing">Dịch vụ In KTS</option>
+            <option value="service">Dịch vụ Gia công</option>
+            <option value="material">Vật tư (Laser Materials)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Chọn thành phần:</label>
+          <select id="item-select"></select>
+        </div>
+        <div class="form-group">
+          <label>Số lượng/Hệ số:</label>
+          <input type="number" id="item-quantity" value="1" step="0.01">
+        </div>
+        <div class="form-group">
+          <label>Ghi chú:</label>
+          <input type="text" id="item-notes" placeholder="VD: 2 mặt, 1 mặt">
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">Thêm</button>
+          <button type="button" onclick="closeModal('modal-recipe-item')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/product-recipes-api.js"></script>
+  <script src="/js/product-recipes-app.js"></script>
+</body>
+</html>

@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý Sản xuất - CNT Label System</title>
+  <link rel="stylesheet" href="/css/production.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-left">
+        <a href="/home.html" class="btn-back">← Quay lại</a>
+        <h1>🏭 Quản lý Sản xuất</h1>
+      </div>
+      <div class="header-right">
+        <span id="username-display"></span>
+        <button onclick="logout()" class="btn btn-secondary">Đăng xuất</button>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab-btn active" data-tab="dashboard">📊 Dashboard</button>
+      <button class="tab-btn" data-tab="orders">📋 Đơn hàng</button>
+      <button class="tab-btn" data-tab="delivery">🚚 Giao hàng</button>
+      <button class="tab-btn" data-tab="history">📜 Lịch sử</button>
+    </nav>
+
+    <!-- Tab 1: Dashboard -->
+    <div id="tab-dashboard" class="tab-content active">
+      <div class="stats-grid">
+        <div class="stat-card stat-pending">
+          <div class="stat-icon">⏳</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-label">Chờ xử lý file</div>
+          </div>
+        </div>
+        <div class="stat-card stat-printing">
+          <div class="stat-icon">🖨️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-printing">0</div>
+            <div class="stat-label">Đang in</div>
+          </div>
+        </div>
+        <div class="stat-card stat-cutting">
+          <div class="stat-icon">✂️</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-cutting">0</div>
+            <div class="stat-label">Đang bế</div>
+          </div>
+        </div>
+        <div class="stat-card stat-ready">
+          <div class="stat-icon">✅</div>
+          <div class="stat-info">
+            <div class="stat-value" id="stat-ready">0</div>
+            <div class="stat-label">Sẵn sàng giao</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>🔥 Đơn hàng cần xử lý</h2>
+        <div id="urgent-orders"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2: Orders -->
+    <div id="tab-orders" class="tab-content">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="search-order" placeholder="Tìm mã đơn, khách hàng..." oninput="filterOrders()">
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-status="all" onclick="filterByStatus('all')">Tất cả</button>
+          <button class="filter-btn" data-status="pending" onclick="filterByStatus('pending')">Chờ xử lý</button>
+          <button class="filter-btn" data-status="printing" onclick="filterByStatus('printing')">Đang in</button>
+          <button class="filter-btn" data-status="cutting" onclick="filterByStatus('cutting')">Đang bế</button>
+          <button class="filter-btn" data-status="ready" onclick="filterByStatus('ready')">Sẵn sàng</button>
+        </div>
+      </div>
+      <div id="orders-list"></div>
+    </div>
+
+    <!-- Tab 3: Delivery -->
+    <div id="tab-delivery" class="tab-content">
+      <div class="section">
+        <h2>🚚 Tạo phiếu giao hàng</h2>
+        <div class="delivery-form">
+          <div class="form-group">
+            <label>Chọn đơn hàng:</label>
+            <select id="delivery-order-select" onchange="loadOrderItemsForDelivery()">
+              <option value="">-- Chọn đơn hàng --</option>
+            </select>
+          </div>
+          <div id="delivery-items-container" style="display:none;">
+            <h3>Chọn sản phẩm giao:</h3>
+            <div id="delivery-items-list"></div>
+            <div class="form-group">
+              <label>Ngày giao:</label>
+              <input type="date" id="delivery-date" value="">
+            </div>
+            <div class="form-group">
+              <label>Ghi chú:</label>
+              <textarea id="delivery-note" rows="3" placeholder="Ghi chú về lần giao hàng này..."></textarea>
+            </div>
+            <button onclick="createDelivery()" class="btn btn-primary btn-large">✅ Tạo phiếu giao hàng</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section">
+        <h2>📦 Lịch sử giao hàng gần đây</h2>
+        <div id="recent-deliveries"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: History -->
+    <div id="tab-history" class="tab-content">
+      <div class="toolbar">
+        <div class="search-box">
+          <input type="text" id="search-history" placeholder="Tìm trong lịch sử..." oninput="filterHistory()">
+        </div>
+        <div class="filter-buttons">
+          <button class="filter-btn active" data-type="all" onclick="filterHistoryByType('all')">Tất cả</button>
+          <button class="filter-btn" data-type="print" onclick="filterHistoryByType('print')">In</button>
+          <button class="filter-btn" data-type="cut" onclick="filterHistoryByType('cut')">Bế</button>
+          <button class="filter-btn" data-type="delivery" onclick="filterHistoryByType('delivery')">Giao hàng</button>
+        </div>
+      </div>
+      <div id="history-list"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Update Production -->
+  <div id="modal-production" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('modal-production')">&times;</span>
+      <h3 id="modal-production-title">Cập nhật sản xuất</h3>
+      <form id="form-production">
+        <input type="hidden" id="prod-order-item-id">
+        <input type="hidden" id="prod-action-type">
+
+        <div class="form-group">
+          <label>Sản phẩm:</label>
+          <div id="prod-item-info" class="item-info-box"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Chế độ nhập:</label>
+          <select id="prod-input-mode" onchange="toggleInputMode()">
+            <option value="increment">Cộng thêm</option>
+            <option value="absolute">Số tuyệt đối</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label id="prod-quantity-label">Số lượng cộng thêm:</label>
+          <input type="number" id="prod-quantity" min="0" required>
+          <div class="help-text" id="prod-help-text"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Ghi chú:</label>
+          <textarea id="prod-note" rows="2" placeholder="Ghi chú về lần cập nhật này..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">💾 Lưu</button>
+          <button type="button" onclick="closeModal('modal-production')" class="btn btn-secondary">Hủy</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="/js/production-api.js"></script>
+  <script src="/js/production-app.js"></script>
+</body>
+</html>
