@@ -12,7 +12,7 @@
 |-----------|---------|
 | **URL** | http://localhost:7500 |
 | **Username** | admin |
-| **Password** | admin123 |
+| **Password** | <admin-password> |
 | **PM2 Process** | cnt-label-system (id: 63) |
 | **Database** | PostgreSQL 15 (Docker: cnt-postgres) |
 | **DB Host** | 172.18.0.15:5432 |
@@ -65,7 +65,7 @@
 ### 1. Đăng nhập
 ```
 http://localhost:7500
-admin / admin123
+admin / <admin-password>
 ```
 
 ### 2. Tạo mẫu tem

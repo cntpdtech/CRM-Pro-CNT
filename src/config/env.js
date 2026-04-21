@@ -11,7 +11,7 @@ module.exports = {
     password: process.env.DB_PASSWORD
   },
   jwt: {
-    secret: process.env.JWT_SECRET || 'cnt-label-jwt-secret-2026',
+    secret: process.env.JWT_SECRET,
     expiresIn: '24h'
   },
   uploadDir: process.env.UPLOAD_DIR || './uploads'

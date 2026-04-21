@@ -6,7 +6,7 @@ async function seed() {
 
   try {
     // 1. Admin user
-    const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+    const adminPassword = process.env.ADMIN_PASSWORD || 'change-me-admin-password';
     const passwordHash = await bcrypt.hash(adminPassword, 10);
 
     await db.query(

@@ -10,7 +10,7 @@
 **URL:** http://localhost:7500  
 **Tài khoản Admin:**
 - Username: `admin`
-- Password: `admin123`
+- Password: `<admin-password>`
 
 **PM2 Process:** `cnt-label-system` (id: 63)
 
@@ -19,7 +19,7 @@
 ## 📊 Dữ liệu tối thiểu đã giữ lại
 
 ### 1. Users (1 record)
-- Admin user: `admin` / `admin123` (role: admin)
+- Admin user: `admin` / `<admin-password>` (role: admin)
 
 ### 2. Customers (1 record)
 - Đối tác VIP (VIP001) - Khách hàng mẫu
@@ -86,7 +86,7 @@
 ```
 URL: http://localhost:7500
 Username: admin
-Password: admin123
+Password: <admin-password>
 ```
 
 ### 2. Tạo dữ liệu cơ bản
@@ -219,7 +219,7 @@ pm2 logs cnt-label-system --lines 50
 
 ### Kiểm tra database
 ```bash
-PGPASSWORD=Cnt0908447247 psql -h 172.18.0.15 -U postgres -d cnt_label_system
+PGPASSWORD=<your-db-password> psql -h 172.18.0.15 -U postgres -d cnt_label_system
 ```
 
 ---

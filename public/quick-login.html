@@ -83,7 +83,7 @@
           },
           body: JSON.stringify({
             username: 'admin',
-            password: 'admin123'
+            password: prompt('Nhập mật khẩu admin:') || ''
           })
         });
 

@@ -36,7 +36,7 @@ async function runMigrations() {
   }
 
   // Generate password hash for admin (if not already done)
-  const adminPassword = 'admin123';
+  const adminPassword = process.env.ADMIN_PASSWORD || 'change-me-admin-password';
   const passwordHash = await bcrypt.hash(adminPassword, 10);
 
   // Insert admin user (if not exists)

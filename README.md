@@ -69,7 +69,7 @@ Hoặc nếu container bị mất:
 ```bash
 docker run -d --name cnt-postgres \
   --network supabase_default \
-  -e POSTGRES_PASSWORD=Cnt0908447247 \
+  -e POSTGRES_PASSWORD=<your-strong-postgres-password> \
   -e POSTGRES_DB=cnt_label_system \
   postgres:15
 
@@ -110,7 +110,7 @@ curl http://localhost:7500/api/health
 
 | Username | Password | Role | Mô tả |
 |---|---|---|---|
-| `admin` | `admin123` | admin | Toàn quyền |
+| `admin` | `<admin-password>` | admin | Toàn quyền |
 
 **Khách hàng mặc định:**
 - Tên: Đối tác VIP
@@ -136,10 +136,10 @@ DB_HOST=172.18.0.15          # ⚠️ IP có thể thay đổi sau reboot
 DB_PORT=5432
 DB_NAME=cnt_label_system
 DB_USER=postgres
-DB_PASSWORD=Cnt0908447247
+DB_PASSWORD=<your-db-password>
 
 # JWT
-JWT_SECRET=cnt-label-jwt-secret-2026
+JWT_SECRET=<your-jwt-secret>
 
 # Upload
 UPLOAD_DIR=./uploads
@@ -293,7 +293,7 @@ module.exports = {
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:7500/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}' | jq -r '.token')
+  -d '{"username":"admin","password":"<admin-password>"}' | jq -r '.token')
 
 # Cập nhật in 5000 tem
 curl -X POST http://localhost:7500/api/production-logs \
@@ -423,7 +423,7 @@ curl -X POST http://localhost:7500/api/production-logs \
 ### 5. Test Frontend UI
 
 **Bước 1: Xem tiến độ hiện tại**
-1. Đăng nhập: admin / admin123
+1. Đăng nhập: admin / <admin-password>
 2. Vào menu "Đơn hàng"
 3. Click "Chi tiết" vào đơn hàng có dòng hàng
 4. Kiểm tra hiển thị:
@@ -575,7 +575,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ### 1. Test Form Mẫu tem
 
 **Bước 1: Thêm mẫu tem mới**
-1. Đăng nhập: admin / admin123
+1. Đăng nhập: admin / <admin-password>
 2. Vào menu "Mẫu tem"
 3. Click "Thêm mẫu tem"
 4. Nhập thông tin:
@@ -706,7 +706,7 @@ Xem phần "🧪 Cách test Phase 2.1 - UI Forms" ở trên để test đầy đ
 ```bash
 TOKEN=$(curl -s -X POST http://localhost:7500/api/auth/login \
   -H "Content-Type: application/json" \
-  -d '{"username":"admin","password":"admin123"}' | jq -r '.token')
+  -d '{"username":"admin","password":"<admin-password>"}' | jq -r '.token')
 
 curl -X POST http://localhost:7500/api/orders \
   -H "Authorization: Bearer $TOKEN" \
@@ -749,7 +749,7 @@ curl -H "Authorization: Bearer $TOKEN" \
 ### 3. Test Frontend
 
 1. Truy cập http://localhost:7500
-2. Đăng nhập: admin / admin123
+2. Đăng nhập: admin / <admin-password>
 3. Click menu "Đơn hàng"
 4. Xem danh sách đơn hàng
 5. Click "Chi tiết" để xem dòng hàng
@@ -820,7 +820,7 @@ curl -X DELETE http://localhost:7500/api/orders/1 \
 
 **Bước 1:** Đăng nhập và vào trang Đơn hàng
 1. Truy cập http://localhost:7500
-2. Đăng nhập: admin / admin123
+2. Đăng nhập: admin / <admin-password>
 3. Click menu "Đơn hàng"
 4. Click nút "Tạo đơn hàng" (góc trên bên phải)
 
@@ -1703,7 +1703,7 @@ Body: {"code": "TEST"}
 ```
 URL: http://localhost:7500
 Username: admin
-Password: admin123
+Password: <admin-password>
 ```
 
 **Kiểm tra trạng thái:**

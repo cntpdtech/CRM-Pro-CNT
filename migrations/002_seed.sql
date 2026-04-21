@@ -1,6 +1,6 @@
 -- Seed data for CNT Label System
 
--- 1. Admin user (password: admin123)
+-- 1. Admin user (password được cấu hình từ script seed)
 INSERT INTO users (name, username, password_hash, role) VALUES
 ('Admin CNT', 'admin', '$2a$10$8K1p/a0dL3LzaLxvhXHmyOtzL.U7TfJqKqpEqYqKqYqKqYqKqYqKq', 'admin');
 -- Note: Hash above is placeholder, will be generated properly in seed script
