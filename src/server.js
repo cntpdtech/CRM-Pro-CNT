@@ -30,10 +30,25 @@ const settingsRoutes = require('./routes/settings.routes');
 
 const app = express();
 
+const blockedProductionPages = new Set([
+  '/quick-login.html',
+  '/debug-labels.html',
+  '/force-admin.html'
+]);
+
 // Middleware
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
+
+if (config.nodeEnv === 'production') {
+  app.use((req, res, next) => {
+    if (blockedProductionPages.has(req.path)) {
+      return res.status(404).send('Not found');
+    }
+    next();
+  });
+}
 
 // Static files
 app.use(express.static('public'));
